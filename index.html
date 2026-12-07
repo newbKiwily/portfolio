@@ -87,7 +87,7 @@
           </header>
           <div class="profile-resume" id="resume" aria-labelledby="resume-title">
             <div class="resume-grid">
-              <article class="resume-group">
+              <article class="resume-group education-group">
                 <p class="resume-label">Education</p>
                 <div class="resume-items education-items">
                   <div class="resume-entry">
@@ -98,7 +98,7 @@
                   <div class="resume-entry">
                     <time>2021.03 - 2027.02</time>
                     <h3>홍익대학교 세종캠퍼스</h3>
-                    <p>게임소프트웨어학과 졸업 예정</p>
+                    <p>게임소프트웨어전공 졸업 예정</p>
                   </div>
                 </div>
               </article>
@@ -144,21 +144,32 @@
                 </div>
               </article>
 
-              <article class="resume-group">
+              <article class="resume-group awards-group">
                 <p class="resume-label">Awards</p>
                 <div class="resume-items awards-items">
                   <div class="resume-entry has-certificates">
                     <nav class="resume-certificates" aria-label="공모전 상장">
-                      <a class="resume-certificate" href="assets/resume/certificates/hongcam-monster-award.pdf" target="_blank" rel="noopener noreferrer" aria-label="게임학부 공모전 우수상 상장, 원본 PDF 새 탭으로 보기"><img src="assets/resume/certificates/hongcam-monster-award.png" alt="" loading="lazy" width="893" height="1262" /><span><strong>우수상</strong><small>상장 보기</small></span></a>
+                      <a class="resume-certificate" href="assets/resume/certificates/hongcam-monster-award.pdf" target="_blank" rel="noopener noreferrer" aria-label="게임학부 공모전 우수상 상장, 원본 PDF 새 탭으로 보기"><img src="assets/resume/certificates/hongcam-monster-award.png" alt="" loading="lazy" width="893" height="1262" /><span><small>상장 보기</small></span></a>
                     </nav>
                     <div class="resume-experience-copy">
-                    <time datetime="2022-04-01">2022.04</time>
+                    <time datetime="2022-03-24">2022.03.24</time>
                     <h3>교내 게임학부 공모전</h3>
-                    <p class="resume-award-copy"><span class="resume-award-summary">프로토타입 분야 우수상</span><span class="resume-award-projects"><span class="resume-award-project" tabindex="0" aria-describedby="award-monster-description">홍캠몬스터<span class="resume-award-tooltip" id="award-monster-description" role="tooltip">Project-&gt;SideProject에서 확인할 수 있습니다.</span></span></span></p>
+                    <p class="resume-award-copy"><span class="resume-award-summary">프로토타입 분야 우수상</span><span class="resume-award-projects"><a class="resume-award-project" href="#project-hongcam-monster" data-project-jump aria-describedby="award-monster-description">홍캠몬스터<span class="resume-award-tooltip" id="award-monster-description" role="tooltip">Project-&gt;SideProject에서 확인할 수 있습니다.</span></a><span class="resume-award-project is-muted" tabindex="0" aria-describedby="award-tales-description">테일즈가디언<span class="resume-award-tooltip" id="award-tales-description" role="tooltip">학과 초기 팀원들의 도움으로 만들어본 턴제 카드게임 입니다.</span></span></span></p>
+                    </div>
+                  </div>
+                  <div class="resume-entry has-certificates">
+                    <nav class="resume-certificates" aria-label="졸업작품 상장">
+                      <a class="resume-certificate" href="assets/resume/certificates/everwind-graduation-award.pdf" target="_blank" rel="noopener noreferrer" aria-label="졸업작품 우수상 상장, 원본 PDF 새 탭으로 보기"><img src="assets/resume/certificates/everwind-graduation-award.png" alt="" loading="lazy" width="849" height="1200" /><span><small>졸업작품 상장 보기</small></span></a>
+                    </nav>
+                    <div class="resume-experience-copy">
+                      <time datetime="2026-12-03">2026.12.03</time>
+                      <h3>졸업작품 우수상</h3>
+                      <p class="resume-award-copy"><span class="resume-award-projects"><a class="resume-award-project" href="#project-everwind" data-project-jump aria-describedby="award-everwind-description">Everwind<span class="resume-award-tooltip" id="award-everwind-description" role="tooltip">Project-&gt;Main Project에서 확인할 수 있습니다.</span></a></span></p>
                     </div>
                   </div>
                 </div>
               </article>
+
             </div>
 
             <article class="resume-group skills-group" id="skills" aria-labelledby="skills-title">
@@ -201,6 +212,15 @@
                     <li class="skill-item" tabindex="0" aria-label="MySQL MariaDB" data-tooltip="MySQL / MariaDB"><span class="skill-icon-set skill-icon-vivid" aria-hidden="true"><img src="assets/icons/mysql.svg" alt="" /></span></li>
                   </ul>
                 </section>
+                <section class="skill-category ai-agent-category" aria-labelledby="ai-agent-title">
+                  <header><span>04</span><h3 id="ai-agent-title">AI Agent</h3></header>
+                  <ul class="skill-list">
+                    <li class="skill-item is-focus" tabindex="0" aria-label="Codex · 주력 기술" data-tooltip="Codex · 주력 기술">
+                      <span class="skill-icon-set" aria-hidden="true"><img class="codex-icon" src="assets/icons/chatgpt.svg" alt="" /></span>
+                      <span class="skill-focus" aria-hidden="true">★</span>
+                    </li>
+                  </ul>
+                </section>
                 </div>
             </article>
           </div>
@@ -214,7 +234,7 @@
           <p>카드에서는 핵심만 보여주고, 자세한 기능과 문제 해결 과정은 프로젝트 상세에서 확인할 수 있습니다.</p>
         </div>
         <div class="project-grid">
-          <article class="project-card">
+          <article class="project-card" id="project-everwind" tabindex="-1">
             <div class="project-cover cover-one" aria-hidden="true"></div>
             <div class="project-body">
               <p class="project-type is-main-project">Main Project</p><h3>EverWind</h3>
@@ -300,7 +320,7 @@
                   <p><span>개발 기간</span><strong>2024.03 - 2024.12</strong></p>
                   <p><span>구성</span><strong>팀 프로젝트</strong></p>
                 </section>
-                <section class="side-project-row">
+                <section class="side-project-row" id="project-hongcam-monster" tabindex="-1">
                   <p><span>게임 이름</span><strong>홍캠몬스터</strong></p>
                   <p><span>장르</span><strong>2D Mini-game Collection</strong></p>
                   <p><span>개발 기간</span><strong>2021.03 - 2021.12</strong></p>

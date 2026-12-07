@@ -5462,3 +5462,20 @@ modal.addEventListener("close", () => {
   activeProject = null;
   document.body.classList.remove("modal-open");
 });
+
+// Award links lead to the corresponding project block and briefly mark it.
+document.querySelectorAll('[data-project-jump]').forEach((link) => {
+  link.addEventListener('click', (event) => {
+    const target = document.querySelector(link.getAttribute('href'));
+    if (!target) return;
+    event.preventDefault();
+    history.pushState(null, '', link.getAttribute('href'));
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ behavior: 'instant', block: 'center' });
+    target.classList.remove('project-jump-highlight');
+    void target.offsetWidth;
+    target.classList.add('project-jump-highlight');
+    clearTimeout(target.projectHighlightTimer);
+    target.projectHighlightTimer = setTimeout(() => target.classList.remove('project-jump-highlight'), 2100);
+  });
+});
