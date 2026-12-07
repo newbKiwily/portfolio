@@ -1211,3 +1211,8 @@ h3 { margin-bottom: .55rem; font-size: 1.16rem; line-height: 1.4; }
   .profile-resume .skill-category > header h3 { font-size: .65rem; }
   .profile-resume .skill-legend { font-size: .5rem; padding-inline: .15rem; }
 }
+
+/* Highlight internal section boundaries. */
+.profile-resume .resume-group:not(.awards-group, .certification-group) {
+  border-bottom: 2px solid rgba(255,183,92,.65);
+}
