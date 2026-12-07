@@ -84,6 +84,64 @@ updateWorldScenes();
 
 // 이미지 경로와 텍스트만 교체하면 프로젝트 상세 팝업을 그대로 재사용할 수 있습니다.
 const projects = {
+  "project-everwind-ai": {
+    type: "Main Project",
+    title: "Everwind Revised Edition with AI",
+    period: "2026.11.09 - 2026.12.07 / 개인 프로젝트",
+    showInGameScreens: false,
+    coreFeatures: [
+      {
+        title: "서버가 확정하는 이동·전투·생산",
+        why: "기존 EverWind에서는 소유 클라이언트가 몬스터의 이동과 공격을 계산하고 서버가 일부 요청을 확인해 같은 맵으로 전달했습니다. 제작도 클라이언트 UI가 재료를 차감하고 결과물을 넣었습니다. 플레이 감각을 유지하면서 이동 승인, 몬스터 상태, 피해와 아이템 지급에 일관된 기준이 필요했습니다.",
+        how: "플레이어는 이동을 먼저 화면에 반영하고, 서버는 요청마다 속도·지형 높이·벽·경계를 검사해 필요하면 확정 위치로 보정합니다. 클라이언트는 플레이어·몬스터·채집물의 선택용 콜라이더를 유지하면서 이동 차단 대상에서는 제외하고, 그 뒤의 벽도 검사합니다. 서버는 높이 격자와 XZ 장애물로 별도 검증합니다. 몬스터의 배회·추적·공격·HP·사망·리스폰은 서버가 결정합니다. 범위 스킬은 클라이언트가 후보를 보내고 서버가 대상 생존·같은 맵·거리 조건을 검사해 피해를 적용합니다. 채집은 거리·점유·잔량을, 제작은 재료와 진행 상태를 확인하며 완료 시 조건을 다시 검사해 보상을 확정합니다.",
+      },
+      {
+        title: "행동 실행과 스킬 설정의 분리",
+        why: "기존에도 플레이어 상태와 스킬 클래스가 있었지만, 서버 승인과 지연 응답까지 처리하려면 현재 선택한 대상, 실행 중인 행동의 대상, 공격·채집을 시작하는 조건을 구분할 필요가 있었습니다. 같은 스킬 설정은 여러 시전에 재사용할 수 있어야 했습니다.",
+        how: "비전투·전투·획득 중·사망 상태가 행동 허용 정책을 제공합니다. PlayerActionController는 사거리 밖 대상에 접근한 뒤 조건을 다시 확인하고 공격이나 채집을 이어갑니다. AttackAction은 대상, 서버 행동 ID, 타격 순서와 범위 검사 객체처럼 시전마다 달라지는 값을 보관합니다. SkillDefinition은 클립·타격 시간표·효과 등 공유 설정을 제공하며 화면의 애니메이션 이벤트가 서버 피해를 확정하지 않습니다. 늦은 응답은 실행 ID와 서버 행동 ID를 대조해 현재 행동에 잘못 반영되지 않게 합니다.",
+      },
+      {
+        title: "서버 기준 쿨타임과 다단히트 표시",
+        why: "서버에서 첫 유효 적중 때 쿨타임을 시작하도록 바꿨는데도 실제 화면에는 시전 직후 쿨타임이 표시됐습니다. 다단히트는 같은 시전과 몬스터의 후속 피해 숫자가 중복으로 처리돼 일부가 보이지 않았습니다.",
+        how: "실플레이 재현을 바탕으로 AI Agent와 GameplayIntegration에 남은 시전 시작 쿨타임 캐시를 찾아 제거하고, UI가 서버 확정값을 쓰도록 수정했습니다. 피해 중복 검사는 서버 시각과 적중 후 HP도 비교하도록 변경했습니다. 당시 Firewall 데이터로 서버 피해 이벤트 7회, 쿨타임 시작 1회, 클라이언트 피해 숫자 7개를 각각 확인했습니다.",
+      },
+      {
+        title: "Unity 편집기로 콘텐츠 작성·저장·반영",
+        why: "몬스터나 스킬 하나를 추가해도 클라이언트 외형과 서버 정의를 각각 등록해야 합니다. 맵 변경도 Unity에서 보이는 지형과 서버가 사용하는 높이·배치 데이터에 모두 반영돼야 합니다. 작업 씬과 에셋의 기존 참조를 유지하면서 출력물을 갱신하는 제작 흐름을 만들었습니다.",
+        how: "맵 편집기는 저장한 Unity 작업 씬을 다시 열어 배치물을 수정하고, 저장 및 업데이트에서 작업 씬·맵 외형 프리팹·서버 TXT·높이 파일을 갱신합니다. 엔티티 편집기는 종류에 맞춰 수치·모델·클립·Profile과 외형 또는 배치 프리팹을 연결합니다. 아이템·제작법 편집기는 기존 ScriptableObject를 활용해 재료와 결과를 서버 ID에 대응시킵니다. 스킬 편집기는 클립·타격 시간표·랭크별 수치·효과·범위를 편집해 SO와 서버 정의를 갱신합니다. 서버 공통 정의는 GameData.ewdata, 맵 공간과 배치는 MapData, 계정과 개인 진행은 DB에 둡니다. 클라이언트는 Addressables 콘텐츠를 빌드하며, 서버 파일 변경은 배포본에 반영하고 서버를 다시 시작해야 적용됩니다.",
+      },
+      {
+        title: "작업 씬을 기준으로 기존 맵 업데이트",
+        why: "AI Agent는 기존 맵 재편집 요구를 서버 Map0·Map1 데이터에서 Unity 씬을 복원하는 기능으로 해석했습니다. 제가 의도한 작업은 배치와 작성 정보가 남아 있는 기존 작업 씬을 다시 열고, 이전에 지정한 결과 파일을 갱신하는 것이었습니다.",
+        how: "작업 씬을 편집의 기준으로 정하고 기존 경로의 씬·외형 프리팹·서버 TXT·높이 파일을 갱신하도록 수정했습니다. 작업 기록에는 씬 재열기, 같은 파일 업데이트, GUID 보존과 실패 복구를 검사한 결과가 있습니다.",
+      },
+      {
+        title: "Addressables 번들에 편집 결과 반영",
+        why: "프리팹에 검과 나무가 저장됐는데도 실행 화면에는 보이지 않았습니다. 에디터의 기존 빌드 사용 모드가 변경 이전 Addressables 번들을 읽고 있었습니다.",
+        how: "AI Agent와 원본 프리팹과 실행 번들을 비교해 원인을 확인했습니다. 콘텐츠를 다시 빌드해 검 표시와 맵 변경을 확인하고, 편집기 저장 뒤 콘텐츠 빌드를 연결했습니다. 파일은 저장됐지만 빌드가 실패한 경우에는 저장 결과를 보존하고 Rebuild Addressables에서 빌드만 재시도할 수 있게 했습니다.",
+      },
+      {
+        title: "게임 패킷 분배와 요청별 검증",
+        why: "하나의 TCP 수신에 게임 메시지의 일부만 오거나 여러 메시지가 합쳐질 수 있습니다. 수신 프레임을 분리한 뒤 요청별 검사를 거쳐야 하고, 승인 응답과 나중에 발생하는 실제 게임 결과도 구분해야 합니다.",
+        how: "Session이 TCP 바이트를 프레임으로 조립합니다. PacketMethod가 헤더 ID·길이·인증 조건을 확인하고 종류별 본문을 해석한 뒤, 게임 요청을 MapManager 작업 큐에 전달합니다. 게임 스레드의 처리 함수가 이동·공격·채집 등 각 요청에 필요한 Validation 체인을 구성합니다. 검사기는 첫 실패를 반환하고 실제 상태 변경은 처리 함수가 담당합니다. ACK는 요청 ID에 대한 승인 또는 거절입니다. 피해나 아이템 획득 등 플레이 결과는 별도 이벤트로 받아 화면과 인벤토리에 반영합니다.",
+      },
+      {
+        title: "사용 중인 통신을 유지하며 구형 패킷 정리",
+        why: "클라이언트가 본문을 읽지 않는다는 이유로 구형 구조체를 모두 지우면, 서버의 로그인 과정에서 여전히 송신하는 응답과 실제 인증 패킷까지 바뀔 수 있었습니다.",
+        how: "AI Agent와 C++·C# 송수신을 대조하고, 서버가 계속 보내는 인증 관련 응답은 유지했습니다. 양쪽에서 쓰지 않는 구조체 선언 18종만 삭제했습니다. 삭제 후 서버 빌드와 Unity 컴파일을 확인하고, 사용 중인 패킷의 직렬화 바이트가 유지되는지 비교했습니다.",
+      },
+      {
+        title: "맵 스냅샷·에셋 로딩·엔티티 동기화",
+        why: "서버에서 맵 정보를 모두 받았더라도 Unity의 에셋과 씬이 아직 준비되지 않았을 수 있습니다. 맵 전환과 늦은 메시지가 겹칠 때 이전 맵의 상태가 새 월드에 적용되는 것도 막아야 했습니다.",
+        how: "기존 DataCenter와 SceneLoader의 수신·준비 흐름을 개편했습니다. ContainerInMap은 맵 스냅샷과 Addressables 준비를, WorldLoader는 씬 전환과 실제 엔티티 생성을 맡습니다. 엔티티별 ServerTransmitter가 공통 NetworkClient를 사용합니다. 로컬 플레이어는 이동 순번과 보정 정보를 처리하고, 원격 플레이어와 몬스터는 서버의 목표 위치를 보간합니다. 현재 맵 세대에 맞는 데이터를 적용하며 이전 맵 객체와 에셋 핸들을 정리합니다. 공통 에셋은 접속 중 재사용합니다.",
+      },
+      {
+        title: "Unity 6 전환과 AI 개발 도구 연결",
+        why: "Unity 버전을 올리고 AI Agent로 편집기 작업을 진행하려면 현재 세션에서 실행할 수 있는 도구를 확인해야 했습니다. 컴파일 통과만으로는 실제 번들에 변경이 들어갔는지, 서버가 데이터를 저장하는지 판단할 수 없었습니다.",
+        how: "Unity MCP 연결을 확인하고, 당시 세션에서 필요한 편집기 작업을 실행할 수 없을 때 승인된 Unity CLI를 사용했습니다. Unity 컴파일과 Play Mode, Packed 번들, 서버 빌드, 로컬 TCP·DB 검사는 각각 코드 로드, 화면 동작, 실제 번들 반영, 서버 실행, 로컬 통신과 저장을 확인하는 데 사용했습니다.",
+      },
+    ],
+  },
   "project-1": {
     type: "Main Project",
     title: "EverWind",
@@ -4749,7 +4807,7 @@ const buildProjectDetail = (project) => {
     return;
   }
 
-  let sectionIndex = 3;
+  let sectionIndex = project.showInGameScreens === false && modalFields.overview.hidden ? 1 : 3;
   if (principles.length) {
     const index = String(sectionIndex).padStart(2, "0");
     const item = document.createElement("li");
@@ -5058,7 +5116,7 @@ const openProject = (projectId) => {
   modalFields.feature.textContent = project.feature || "";
   modalFields.challenge.textContent = project.challenge || "";
   modalFields.solution.textContent = project.solution || "";
-  modalFields.gallerySection.hidden = isCollection;
+  modalFields.gallerySection.hidden = isCollection || project.showInGameScreens === false;
   modalFields.otherProjectsSection.hidden = !isCollection;
   modalFields.footer.hidden = isCollection;
   buildOtherProjects(project.otherProjects || []);
