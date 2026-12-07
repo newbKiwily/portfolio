@@ -1073,3 +1073,104 @@ h3 { margin-bottom: .55rem; font-size: 1.16rem; line-height: 1.4; }
   .has-certificates .resume-certificates { position: static; width: 100%; height: 5rem; }
   .awards-items .has-certificates .resume-certificates { position: static; width: 4.25rem; height: 5rem; justify-self: end; }
 }
+
+/* Resume and Skills share the wider profile section. */
+@media (min-width: 1151px) {
+  .about-section { padding-inline: max(1.5rem,calc((100vw - 1780px)/2)); }
+  .about-layout { grid-template-columns: 14rem minmax(0,1fr); column-gap: 1.5rem; }
+  .profile-resume { display: grid; grid-template-columns: minmax(0,1.65fr) minmax(21rem,1fr); gap: 1rem; align-items: start; }
+  .profile-resume .skills-group { margin-top: 0; }
+  .profile-resume .skills-group { grid-template-columns: 5.5rem minmax(0,1fr); }
+  .profile-resume .skills-group > .resume-label { padding: 1rem .6rem; }
+  .profile-resume .skill-category { grid-template-columns: 6rem minmax(0,1fr); }
+}
+.activity-certificate-entry .certificate-text-button { display: inline-block; margin-top: .5rem; border: 0; padding: 0; background: transparent; font: inherit; font-size: .78rem; cursor: pointer; }
+.certificates-dialog { width: min(1100px,94vw); max-height: 90svh; padding: 1.25rem; border: 2px solid var(--orange); border-radius: var(--radius); background: var(--bg); color: var(--text); }
+.certificates-dialog::backdrop { background: rgba(0,0,0,.8); }
+.certificates-dialog > header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.certificates-dialog h2 { margin: 0; font-size: 1.25rem; }
+.certificates-dialog > header button { border: 1px solid var(--line); padding: .4rem .8rem; border-radius: 3px; background: var(--panel); color: var(--text); }
+.certificates-gallery { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; }
+.certificates-gallery .resume-certificate { height: auto; grid-template-rows: auto auto; }
+.certificates-gallery .resume-certificate:only-child { grid-column: 1 / -1; width: min(420px,100%); justify-self: center; }
+.certificates-gallery .resume-certificate > img { width: 100%; height: auto; max-height: 65svh; object-fit: contain; }
+.certificates-gallery .resume-certificate > span { padding: .5rem; }
+.certificates-gallery .resume-certificate strong, .certificates-gallery .resume-certificate small { font-size: .8rem; }
+@media (max-width: 700px) { .certificates-gallery { grid-template-columns: minmax(0,1fr); } }
+
+.award-title-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem .75rem; }
+.award-title-row .resume-award-project { font-size: .78rem; }
+@media (min-width: 1151px) {
+  .about-layout { grid-template-columns: 14.5rem minmax(0,1fr); column-gap: 1rem; }
+  .profile-sidebar .contact-text small { overflow-wrap: normal; white-space: nowrap; }
+  .profile-sidebar .contact-row { padding-inline: .75rem; }
+}
+
+/* Project names are compact tags, distinct from document-view links. */
+.resume-award-projects > .resume-award-project,
+.award-title-row > .resume-award-project {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.45rem;
+  padding: .15rem .45rem;
+  border: 1px solid rgba(255,225,140,.38);
+  border-radius: 4px;
+  background: rgba(255,225,140,.07);
+  font-size: .68rem;
+  font-weight: 750;
+  line-height: 1.3;
+  text-decoration: none;
+}
+.resume-award-projects { gap: .3rem; }
+.resume-award-projects > .resume-award-project.is-muted {
+  border-color: rgba(146,153,165,.35);
+  background: rgba(146,153,165,.07);
+}
+.resume-award-projects > a.resume-award-project:hover,
+.award-title-row > a.resume-award-project:hover {
+  border-color: var(--yellow);
+  background: rgba(255,225,140,.16);
+}
+
+.awards-items { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.awards-items > .resume-entry + .resume-entry { border-top: 0; border-left: 1px solid var(--line); }
+.resume-skills-column { display: grid; grid-template-rows: minmax(0,1fr) auto; min-width: 0; }
+.resume-skills-column .skills-group { margin-top: 0; }
+.resume-skills-column .certification-group { border-top: 0; background: rgba(7,12,25,.78); }
+@media (min-width: 1151px) {
+  .profile-resume { align-items: stretch; }
+  .resume-skills-column .skill-categories { grid-template-rows: repeat(4,minmax(0,1fr)); }
+  .resume-skills-column .certification-group { grid-template-columns: 7.5rem minmax(0,1fr); }
+}
+@media (max-width: 1150px) {
+  .resume-skills-column { margin-top: .85rem; }
+}
+@media (max-width: 560px) {
+  .awards-items { grid-template-columns: minmax(0,1fr); }
+  .awards-items > .resume-entry + .resume-entry { border-left: 0; border-top: 1px solid var(--line); }
+}
+
+/* Match profile height and give both right-hand headings equal width. */
+.skill-item.is-focus { box-shadow: none; }
+.resume-group > .resume-label,
+.skills-group > .resume-label { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.skill-category > header { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+@media (min-width: 1151px) {
+  .profile-sidebar { display: flex; flex-direction: column; min-height: 0; }
+  .profile-sidebar .profile-photo { flex: 1 1 0; min-height: 0; overflow: hidden; }
+  .profile-sidebar .profile-image { height: auto; object-position: center top; }
+  .profile-sidebar .profile-contact { flex: 0 0 auto; }
+  .profile-resume .skills-group { grid-template-columns: 7.5rem minmax(0,1fr); }
+  .profile-resume .skill-icon-set { gap: .2rem; }
+  .profile-resume .skill-icon-set img { width: 1.75rem; height: 1.75rem; }
+  .profile-resume .skill-reference-icon.is-unity { width: 1.75rem; height: 1.75rem; flex-basis: 1.75rem; }
+}
+
+/* Final Skills and certification alignment. */
+.skill-category > header { box-shadow: none; }
+.certification-group .resume-entry p { font-size: .82rem; line-height: 1.4; }
+@media (max-width: 600px) {
+  .certification-group .resume-entry p { font-size: .75rem; }
+}
+.profile-resume .ai-agent-category .skill-list { grid-template-columns: minmax(0,1fr); }
+.ai-agent-category .skill-item { width: 100%; justify-content: center; }

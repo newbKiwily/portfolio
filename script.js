@@ -5479,3 +5479,37 @@ document.querySelectorAll('[data-project-jump]').forEach((link) => {
     target.projectHighlightTimer = setTimeout(() => target.classList.remove('project-jump-highlight'), 2100);
   });
 });
+
+const certificatesDialog = document.querySelector('#certificates-dialog');
+const certificateGallery = certificatesDialog.querySelector('.certificates-gallery');
+document.querySelectorAll('[data-certificates-open]').forEach((button) => {
+  button.addEventListener('click', () => {
+    const key = button.dataset.certificatesOpen;
+    certificateGallery.replaceChildren(document.querySelector('#certificates-' + key).content.cloneNode(true));
+    certificatesDialog.querySelector('h2').textContent = ({ tutoring: '교내 튜터링 수료증', mentoring: '교내 멘토링 수료증', prototype: '프로토타입 분야 우수상', graduation: '졸업작품 우수상' })[key];
+    certificatesDialog.showModal();
+  });
+});
+certificatesDialog.querySelector('[data-certificates-close]').addEventListener('click', () => certificatesDialog.close());
+
+// Crop the bottom of the portrait to align the profile with the Resume tables.
+const profileSidebar = document.querySelector('.profile-sidebar');
+const syncProfileHeight = () => {
+  profileSidebar.style.height = window.matchMedia('(min-width: 1151px)').matches
+    ? document.querySelector('.profile-resume').offsetHeight + 'px' : '';
+};
+new ResizeObserver(syncProfileHeight).observe(document.querySelector('.profile-resume'));
+window.addEventListener('resize', syncProfileHeight, { passive: true });
+syncProfileHeight();
+
+// Center the profile/Resume block when entering from the opening-page button.
+document.querySelector('.hero a.button[href="#resume"]').addEventListener('click', (event) => {
+  event.preventDefault();
+  const layout = document.querySelector('.about-layout');
+  const rect = layout.getBoundingClientRect();
+  const top = rect.height <= window.innerHeight - 160
+    ? window.scrollY + rect.top + rect.height / 2 - window.innerHeight / 2
+    : window.scrollY + rect.top - 120;
+  history.pushState(null, '', '#resume');
+  window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion.matches ? 'instant' : 'smooth' });
+});
