@@ -88,7 +88,93 @@ const projects = {
     type: "Main Project",
     title: "Everwind Revised Edition with AI",
     period: "2026.11.09 - 2026.12.07 / 개인 프로젝트",
-    showInGameScreens: false,
+    overviewTitle: "서버 권위형 게임플레이와 데이터 기반 콘텐츠 제작 파이프라인",
+    overview: "서버 권위: 클라이언트가 이동을 예측하면 서버가 위치를 검증하고, 몬스터 행동·전투 피해·채집·제작 결과를 확정합니다.\n데이터 기반 제작: Unity 커스텀 에디터에서 콘텐츠를 작성하고, 클라이언트 에셋과 서버 데이터를 함께 갱신합니다. 저장·생성 후 Addressables를 자동 빌드하며, 서버 데이터는 배포 후 재시작 시 적용됩니다.",
+    motivationTitle: "AI를 활용한 빠른 코드 생성을 통해 상용 MMO RPG의 워크플레이스 구축",
+    motivation: "AI Agent의 코드 생성과 Codex·Unity MCP 연동을 실제 개발에 활용하는 법을 익히고 싶었습니다. 이를 바탕으로 혼자 구현하기에는 시간이 많이 드는 서버 권위 구조와 상용 MMO RPG의 콘텐츠 제작 환경을 직접 설계하고 검증해 보고자 했습니다.",
+    info: [
+      ["개발 기간", "2026.11.09 - 2026.12.07"],
+      ["구성", "개인 프로젝트"],
+      ["엔진", "Unity 6000.3.28f1"],
+      ["서버", "C++20, WinSock2 IOCP"],
+      ["데이터베이스", "MySQL / MariaDB"],
+      ["활용 AI", "Codex & Unity MCP"],
+    ],
+    images: [
+      { src: "assets/everwind-revised-login.png", alt: "EverWind Revised Edition 로그인 화면 첫 번째 임시 이미지" },
+      { src: "assets/everwind-revised-login.png", alt: "EverWind Revised Edition 로그인 화면 두 번째 임시 이미지" },
+      { src: "assets/everwind-revised-login.png", alt: "EverWind Revised Edition 로그인 화면 세 번째 임시 이미지" },
+    ],
+    architectureOverview: {
+      title: "전체 시스템 흐름과 책임 경계",
+      flow: [],
+      diagram: {
+        title: "EVERWIND REVISED EDITION 전체 시스템 데이터 흐름",
+        direction: "LR",
+        routing: "elk",
+        edgeStyle: "linear",
+        zoomable: true,
+        dataFlowLayout: {
+          positions: {
+            PlayerServerTransmitter: [0, 0],
+            NetworkClient: [1, 0],
+            ClientPacketMethod: [2, 0],
+            ServerTransmitterManager: [3, 0],
+            Session: [1, 2],
+            IOCPServer: [2, 2],
+            ServerPacketMethod: [3, 2],
+            MapManager: [4, 2],
+            GameplayProcessor: [5, 2],
+            EverWindEditors: [6, 0],
+            Addressables: [7, 0],
+            ServerContentFiles: [6, 1],
+            Queries: [3, 3],
+            DBManager: [6, 3],
+            MariaDB: [7, 3]
+          },
+          transmitter: "PlayerServerTransmitter",
+          receiver: "ServerTransmitterManager",
+          processor: "GameplayProcessor"
+        },
+        groups: [
+          {
+            title: "Unity Client",
+            nodes: ["PlayerServerTransmitter", "NetworkClient", "ClientPacketMethod", "ServerTransmitterManager"]
+          },
+          {
+            title: "C++ IOCP Server",
+            nodes: ["Session", "IOCPServer", "ServerPacketMethod", "MapManager", "GameplayProcessor", "Queries"]
+          },
+          {
+            title: "Unity Content Editor",
+            nodes: ["EverWindEditors", "Addressables", "ServerContentFiles"]
+          },
+          {
+            title: "Database",
+            nodes: ["DBManager", "MariaDB"]
+          }
+        ],
+        relations: [
+          ["PlayerServerTransmitter", "data", "NetworkClient", "행동·이동 요청"],
+          ["NetworkClient", "exchange", "Session", "TCP 요청 / 응답·이벤트"],
+          ["NetworkClient", "data", "ClientPacketMethod", "수신 패킷 해석"],
+          ["ClientPacketMethod", "data", "ServerTransmitterManager", "인게임 결과 분배"],
+          ["ServerTransmitterManager", "data", "PlayerServerTransmitter", "엔티티 결과 적용"],
+          ["Session", "data", "IOCPServer", "수신 완료"],
+          ["IOCPServer", "data", "ServerPacketMethod", "패킷 분배"],
+          ["ServerPacketMethod", "data", "Session", "인증 응답"],
+          ["ServerPacketMethod", "exchange", "Queries", "조회·저장 / 조회 결과"],
+          ["Queries", "exchange", "DBManager", "SQL 실행 / 결과"],
+          ["DBManager", "exchange", "MariaDB", "데이터 읽기·쓰기"],
+          ["ServerPacketMethod", "data", "MapManager", "요청을 게임 큐에 등록"],
+          ["MapManager", "data", "GameplayProcessor", "게임 스레드에서 검증·처리"],
+          ["GameplayProcessor", "data", "Session", "확정 결과 전송"],
+          ["EverWindEditors", "data", "Addressables", "에셋 저장·자동 빌드"],
+          ["EverWindEditors", "data", "ServerContentFiles", "정의·맵 파일 갱신"],
+          ["ServerContentFiles", "data", "MapManager", "서버 시작 시 로드"]
+        ]
+      },
+    },
     coreFeatures: [
       {
         title: "서버가 확정하는 이동·전투·생산",
@@ -101,19 +187,9 @@ const projects = {
         how: "비전투·전투·획득 중·사망 상태가 행동 허용 정책을 제공합니다. PlayerActionController는 사거리 밖 대상에 접근한 뒤 조건을 다시 확인하고 공격이나 채집을 이어갑니다. AttackAction은 대상, 서버 행동 ID, 타격 순서와 범위 검사 객체처럼 시전마다 달라지는 값을 보관합니다. SkillDefinition은 클립·타격 시간표·효과 등 공유 설정을 제공하며 화면의 애니메이션 이벤트가 서버 피해를 확정하지 않습니다. 늦은 응답은 실행 ID와 서버 행동 ID를 대조해 현재 행동에 잘못 반영되지 않게 합니다.",
       },
       {
-        title: "서버 기준 쿨타임과 다단히트 표시",
-        why: "서버에서 첫 유효 적중 때 쿨타임을 시작하도록 바꿨는데도 실제 화면에는 시전 직후 쿨타임이 표시됐습니다. 다단히트는 같은 시전과 몬스터의 후속 피해 숫자가 중복으로 처리돼 일부가 보이지 않았습니다.",
-        how: "실플레이 재현을 바탕으로 AI Agent와 GameplayIntegration에 남은 시전 시작 쿨타임 캐시를 찾아 제거하고, UI가 서버 확정값을 쓰도록 수정했습니다. 피해 중복 검사는 서버 시각과 적중 후 HP도 비교하도록 변경했습니다. 당시 Firewall 데이터로 서버 피해 이벤트 7회, 쿨타임 시작 1회, 클라이언트 피해 숫자 7개를 각각 확인했습니다.",
-      },
-      {
         title: "Unity 편집기로 콘텐츠 작성·저장·반영",
         why: "몬스터나 스킬 하나를 추가해도 클라이언트 외형과 서버 정의를 각각 등록해야 합니다. 맵 변경도 Unity에서 보이는 지형과 서버가 사용하는 높이·배치 데이터에 모두 반영돼야 합니다. 작업 씬과 에셋의 기존 참조를 유지하면서 출력물을 갱신하는 제작 흐름을 만들었습니다.",
         how: "맵 편집기는 저장한 Unity 작업 씬을 다시 열어 배치물을 수정하고, 저장 및 업데이트에서 작업 씬·맵 외형 프리팹·서버 TXT·높이 파일을 갱신합니다. 엔티티 편집기는 종류에 맞춰 수치·모델·클립·Profile과 외형 또는 배치 프리팹을 연결합니다. 아이템·제작법 편집기는 기존 ScriptableObject를 활용해 재료와 결과를 서버 ID에 대응시킵니다. 스킬 편집기는 클립·타격 시간표·랭크별 수치·효과·범위를 편집해 SO와 서버 정의를 갱신합니다. 서버 공통 정의는 GameData.ewdata, 맵 공간과 배치는 MapData, 계정과 개인 진행은 DB에 둡니다. 클라이언트는 Addressables 콘텐츠를 빌드하며, 서버 파일 변경은 배포본에 반영하고 서버를 다시 시작해야 적용됩니다.",
-      },
-      {
-        title: "작업 씬을 기준으로 기존 맵 업데이트",
-        why: "AI Agent는 기존 맵 재편집 요구를 서버 Map0·Map1 데이터에서 Unity 씬을 복원하는 기능으로 해석했습니다. 제가 의도한 작업은 배치와 작성 정보가 남아 있는 기존 작업 씬을 다시 열고, 이전에 지정한 결과 파일을 갱신하는 것이었습니다.",
-        how: "작업 씬을 편집의 기준으로 정하고 기존 경로의 씬·외형 프리팹·서버 TXT·높이 파일을 갱신하도록 수정했습니다. 작업 기록에는 씬 재열기, 같은 파일 업데이트, GUID 보존과 실패 복구를 검사한 결과가 있습니다.",
       },
       {
         title: "Addressables 번들에 편집 결과 반영",
@@ -124,21 +200,6 @@ const projects = {
         title: "게임 패킷 분배와 요청별 검증",
         why: "하나의 TCP 수신에 게임 메시지의 일부만 오거나 여러 메시지가 합쳐질 수 있습니다. 수신 프레임을 분리한 뒤 요청별 검사를 거쳐야 하고, 승인 응답과 나중에 발생하는 실제 게임 결과도 구분해야 합니다.",
         how: "Session이 TCP 바이트를 프레임으로 조립합니다. PacketMethod가 헤더 ID·길이·인증 조건을 확인하고 종류별 본문을 해석한 뒤, 게임 요청을 MapManager 작업 큐에 전달합니다. 게임 스레드의 처리 함수가 이동·공격·채집 등 각 요청에 필요한 Validation 체인을 구성합니다. 검사기는 첫 실패를 반환하고 실제 상태 변경은 처리 함수가 담당합니다. ACK는 요청 ID에 대한 승인 또는 거절입니다. 피해나 아이템 획득 등 플레이 결과는 별도 이벤트로 받아 화면과 인벤토리에 반영합니다.",
-      },
-      {
-        title: "사용 중인 통신을 유지하며 구형 패킷 정리",
-        why: "클라이언트가 본문을 읽지 않는다는 이유로 구형 구조체를 모두 지우면, 서버의 로그인 과정에서 여전히 송신하는 응답과 실제 인증 패킷까지 바뀔 수 있었습니다.",
-        how: "AI Agent와 C++·C# 송수신을 대조하고, 서버가 계속 보내는 인증 관련 응답은 유지했습니다. 양쪽에서 쓰지 않는 구조체 선언 18종만 삭제했습니다. 삭제 후 서버 빌드와 Unity 컴파일을 확인하고, 사용 중인 패킷의 직렬화 바이트가 유지되는지 비교했습니다.",
-      },
-      {
-        title: "맵 스냅샷·에셋 로딩·엔티티 동기화",
-        why: "서버에서 맵 정보를 모두 받았더라도 Unity의 에셋과 씬이 아직 준비되지 않았을 수 있습니다. 맵 전환과 늦은 메시지가 겹칠 때 이전 맵의 상태가 새 월드에 적용되는 것도 막아야 했습니다.",
-        how: "기존 DataCenter와 SceneLoader의 수신·준비 흐름을 개편했습니다. ContainerInMap은 맵 스냅샷과 Addressables 준비를, WorldLoader는 씬 전환과 실제 엔티티 생성을 맡습니다. 엔티티별 ServerTransmitter가 공통 NetworkClient를 사용합니다. 로컬 플레이어는 이동 순번과 보정 정보를 처리하고, 원격 플레이어와 몬스터는 서버의 목표 위치를 보간합니다. 현재 맵 세대에 맞는 데이터를 적용하며 이전 맵 객체와 에셋 핸들을 정리합니다. 공통 에셋은 접속 중 재사용합니다.",
-      },
-      {
-        title: "Unity 6 전환과 AI 개발 도구 연결",
-        why: "Unity 버전을 올리고 AI Agent로 편집기 작업을 진행하려면 현재 세션에서 실행할 수 있는 도구를 확인해야 했습니다. 컴파일 통과만으로는 실제 번들에 변경이 들어갔는지, 서버가 데이터를 저장하는지 판단할 수 없었습니다.",
-        how: "Unity MCP 연결을 확인하고, 당시 세션에서 필요한 편집기 작업을 실행할 수 없을 때 승인된 Unity CLI를 사용했습니다. Unity 컴파일과 Play Mode, Packed 번들, 서버 빌드, 로컬 TCP·DB 검사는 각각 코드 로드, 화면 동작, 실제 번들 반영, 서버 실행, 로컬 통신과 저장을 확인하는 데 사용했습니다.",
       },
     ],
   },
@@ -2177,32 +2238,61 @@ everwindDesignDocument.title = "Client·Server·Database를 연결하는 전체 
 everwindDesignDocument.summary = "현재 코드에서 확인되는 클래스와 직접 호출 경로를 기준으로 Unity 클라이언트의 수신 처리, TCP 패킷 경계, C++ IOCP 서버의 요청 처리, MariaDB 영속화 흐름을 정리했습니다. 이상적인 계층 구조가 아니라 실제 구현 상태를 표시하며, 개별 기능 구현은 프로젝트 상세보기의 Core Features와 Other Functions에서 확인할 수 있습니다.";
 everwindDesignDocument.keywords = ["NetworkClient", "PacketHeader", "IOCPServer", "PacketMethod", "Queries", "MariaDB"];
 everwindDesignDocument.diagram = {
-  title: "EVERWIND 전체 시스템 아키텍처",
-  caption: "Mermaid UML · ClientPacketMethod와 ServerPacketMethod는 각 프로젝트의 PacketMethod 구분 표기",
+  title: "EVERWIND 전체 시스템 데이터 흐름",
   direction: "LR",
+  routing: "elk",
+  edgeStyle: "linear",
   zoomable: true,
+  dataFlowLayout: {
+    positions: {
+      NetworkClient: [1, 0],
+      ClientPacketMethod: [2, 0],
+      UnityMainThreadDispatcher: [3, 0],
+      Session: [5, 0],
+      IOCPServer: [6, 0],
+      ServerPacketMethod: [7, 0],
+      MapDataManager: [8, 0],
+      Queries: [7, 1],
+      DBManager: [7, 2.4],
+      MariaDB: [8, 2.4],
+      Player: [0, 0],
+      OtherPlayer: [3, 1]
+    },
+    transmitter: "Player",
+    receiver: "UnityMainThreadDispatcher",
+    processor: "MapDataManager",
+    returnTarget: "OtherPlayer",
+    serverBesideClient: true
+  },
   groups: [
-    { title: "Unity Client", nodes: ["SceneLoader", "WorldLoader", "NetworkClient", "ClientPacketMethod", "DataCenter", "UnityMainThreadDispatcher"] },
-    { title: "TCP Protocol", nodes: ["PacketHeader"] },
-    { title: "C++ IOCP Server", nodes: ["IOCPServer", "Session", "ServerPacketMethod", "MapDataManager", "Queries"] },
-    { title: "Database", nodes: ["DBManager", "MariaDB"] },
+    {
+      title: "Unity Client",
+      nodes: ["Player", "NetworkClient", "ClientPacketMethod", "UnityMainThreadDispatcher", "OtherPlayer"]
+    },
+    {
+      title: "C++ IOCP Server",
+      nodes: ["Session", "IOCPServer", "ServerPacketMethod", "MapDataManager", "Queries"]
+    },
+    {
+      title: "Database",
+      nodes: ["DBManager", "MariaDB"]
+    }
   ],
   relations: [
-    ["SceneLoader", "dependency", "WorldLoader", "InitializeWorld 호출"],
-    ["WorldLoader", "data", "DataCenter", "수신 월드 데이터 조회"],
-    ["NetworkClient", "dependency", "ClientPacketMethod", "PacketType별 정적 처리 호출"],
-    ["ClientPacketMethod", "data", "DataCenter", "수신 데이터 기록"],
-    ["ClientPacketMethod", "dependency", "UnityMainThreadDispatcher", "Unity 작업 Action Enqueue"],
-    ["ClientPacketMethod", "dependency", "WorldLoader", "큐 Action에서 월드 갱신"],
-    ["NetworkClient", "data", "PacketHeader", "NetworkStream 송수신"],
-    ["PacketHeader", "data", "Session", "TCP 누적 버퍼에서 복원"],
-    ["Session", "dependency", "IOCPServer", "OnPacketReceived 호출"],
-    ["IOCPServer", "dependency", "ServerPacketMethod", "HandlePacket 호출"],
-    ["ServerPacketMethod", "dependency", "MapDataManager", "server 경유 월드 처리"],
-    ["ServerPacketMethod", "composition", "Queries", "constructor new·destructor delete"],
-    ["Queries", "dependency", "DBManager", "DBManager 참조로 쿼리 실행"],
-    ["DBManager", "data", "MariaDB", "MySQL Connector 연결"],
-  ],
+    ["Player", "data", "NetworkClient", "플레이어 이동 요청"],
+    ["NetworkClient", "exchange", "Session", "TCP 요청 / 응답·이벤트"],
+    ["NetworkClient", "data", "ClientPacketMethod", "수신 패킷 해석"],
+    ["ClientPacketMethod", "data", "UnityMainThreadDispatcher", "메인 스레드 전달"],
+    ["UnityMainThreadDispatcher", "data", "OtherPlayer", "큐에서 원격 위치 반영"],
+    ["Session", "data", "IOCPServer", "수신 완료"],
+    ["IOCPServer", "data", "ServerPacketMethod", "패킷 분배"],
+    ["ServerPacketMethod", "data", "Session", "로그인·조회 응답"],
+    ["ServerPacketMethod", "exchange", "Queries", "조회·저장 / 조회 결과"],
+    ["Queries", "exchange", "DBManager", "SQL 실행 / 결과"],
+    ["DBManager", "exchange", "MariaDB", "데이터 읽기·쓰기"],
+    ["ServerPacketMethod", "data", "MapDataManager", "맵 상태 처리"],
+    ["MapDataManager", "data", "Session", "같은 맵에 결과 중계"]
+  ]
 };
 everwindProject.architectureOverview = {
   title: "전체 시스템 흐름과 책임 경계",
@@ -3760,6 +3850,7 @@ const makeMermaidSource = (diagram) => {
   diagram.relations.forEach(([from, type, to, note]) => {
     const label = note ? ` : ${note.replaceAll(":", "·")}` : "";
     if (type === "inheritance") lines.push(`${to} <|-- ${from}${label}`);
+    else if (type === "exchange") lines.push(`${from} <--> ${to}${label}`);
     else if (type === "implementation") lines.push(`${to} <|.. ${from}${label}`);
     else if (type === "composition") lines.push(`${from} --> ${to} : 포함${note ? ` · ${note.replaceAll(":", "·")}` : ""}`);
     else if (type === "aggregation") lines.push(`${from} --> ${to} : 집합${note ? ` · ${note.replaceAll(":", "·")}` : ""}`);
@@ -3856,6 +3947,100 @@ const straightenMermaidEdges = (diagram, exactEndpoints = false) => {
   });
 };
 
+// Keep the overview's data-flow lanes fixed while retaining Mermaid's class boxes and arrow markers.
+const placeUmlDataFlow = (svg, { positions, transmitter, receiver, returnTarget, processor, serverBesideClient, groups, relations }) => {
+  const nodes = new Map();
+  const stepX = 330;
+  const stepY = 160;
+  Object.entries(positions).forEach(([name, [column, row]]) => {
+    const element = svg.querySelector(`.node[id^="classId-${name}-"]`);
+    const box = element.getBBox();
+    const x = column * stepX;
+    const y = row * stepY;
+    element.setAttribute("transform", `translate(${x}, ${y})`);
+    nodes.set(name, { x: x + box.x, y: y + box.y, width: box.width, height: box.height });
+  });
+  groups.forEach(({ title, nodes: names }) => {
+    const cluster = svg.querySelector(`.cluster[id="${makeMermaidIdentifier(title, "")}"]`);
+    const boxes = names.map((name) => nodes.get(name));
+    const left = Math.min(...boxes.map((box) => box.x)) - 28;
+    const right = Math.max(...boxes.map((box) => box.x + box.width)) + 28;
+    const top = Math.min(...boxes.map((box) => box.y)) - (title === "Unity Client" && !serverBesideClient ? 130 : 42);
+    const bottom = Math.max(...boxes.map((box) => box.y + box.height)) + 28;
+    const rect = cluster.querySelector(":scope > rect");
+    Object.entries({ x: left, y: top, width: right - left, height: bottom - top }).forEach(([key, value]) => rect.setAttribute(key, value));
+    const label = cluster.querySelector(".cluster-label");
+    const text = document.createElementNS(svg.namespaceURI, "text");
+    text.setAttribute("text-anchor", "middle");
+    text.setAttribute("fill", "#e9f3ff");
+    text.textContent = title;
+    label.replaceChildren(text);
+    label.setAttribute("transform", `translate(${(left + right) / 2}, ${top - 12})`);
+  });
+  const port = (name, side) => {
+    const box = nodes.get(name);
+    return {
+      left: [box.x, box.y + box.height / 2],
+      right: [box.x + box.width, box.y + box.height / 2],
+      top: [box.x + box.width / 2, box.y],
+      topRight: [box.x + box.width * .8, box.y],
+      bottom: [box.x + box.width / 2, box.y + box.height],
+    }[side];
+  };
+  const connect = (from, to, sides, via = [], labelSegment = 0, labelOffset = -16, labelFraction = .5) => {
+    const path = svg.querySelector(`path[data-edge][id^="id_${from}_${to}_"]`);
+    const label = svg.querySelector(`g.edgeLabel > g.label[data-id="${path.id}"]`).parentElement;
+    const points = [port(from, sides[0]), ...via, port(to, sides[1])];
+    path.setAttribute("d", points.map(([x, y], index) => `${index ? "L" : "M"}${x},${y}`).join(" "));
+    const [a, b] = points.slice(labelSegment, labelSegment + 2);
+    const vertical = a[0] === b[0];
+    const labelWidth = label.getBBox().width;
+    label.setAttribute("transform", `translate(${a[0] + (b[0] - a[0]) * labelFraction + (vertical ? labelWidth / 2 + 14 : 0)}, ${a[1] + (b[1] - a[1]) * labelFraction + (vertical ? 0 : labelOffset)})`);
+  };
+  const special = new Set([
+    "NetworkClient:Session", receiver + ":" + transmitter, "ServerPacketMethod:Queries", "ServerPacketMethod:Session",
+    receiver + ":" + returnTarget, processor + ":Session", "ServerContentFiles:MapManager", "EverWindEditors:ServerContentFiles", "Queries:DBManager",
+  ]);
+  relations.forEach(([from, , to]) => {
+    if (!special.has(from + ":" + to)) connect(from, to, ["right", "left"]);
+  });
+  if (serverBesideClient) {
+    const client = port("NetworkClient", "top");
+    const session = port("Session", "top");
+    connect("NetworkClient", "Session", ["top", "top"], [[client[0], -180], [session[0], -180]], 1);
+    connect("Queries", "DBManager", ["bottom", "top"], [], 0, -16, .3);
+  } else {
+    connect("NetworkClient", "Session", ["bottom", "top"]);
+    connect("Queries", "DBManager", ["right", "left"]);
+  }
+  if (returnTarget) {
+    connect(receiver, returnTarget, ["bottom", "top"]);
+  } else {
+    const receiverTop = port(receiver, "top");
+    const senderTop = port(transmitter, "top");
+    connect(receiver, transmitter, ["top", "top"], [[receiverTop[0], -110], [senderTop[0], -110]], 1);
+  }
+  connect("ServerPacketMethod", "Queries", ["bottom", "top"]);
+  const authentication = port("ServerPacketMethod", "top");
+  const sessionTop = port("Session", "topRight");
+  const authenticationY = authentication[1] - 104;
+  connect("ServerPacketMethod", "Session", ["top", "topRight"], [[authentication[0], authenticationY], [sessionTop[0], authenticationY]], 1);
+  const result = port(processor, "bottom");
+  const sessionBottom = port("Session", "bottom");
+  const returnNodes = serverBesideClient ? groups.find(({ title }) => title === "C++ IOCP Server").nodes.map((name) => nodes.get(name)) : [...nodes.values()];
+  const returnY = Math.max(...returnNodes.map(({ y, height }) => y + height)) + 78;
+  connect(processor, "Session", ["bottom", "bottom"], [
+    [result[0], returnY], [sessionBottom[0], returnY],
+  ], 1, 22);
+  if (nodes.has("EverWindEditors")) {
+    connect("EverWindEditors", "ServerContentFiles", ["bottom", "top"]);
+    const files = port("ServerContentFiles", "bottom");
+    const map = port("MapManager", "top");
+    const contentY = Math.max(files[1] + 24, map[1] - 12);
+    connect("ServerContentFiles", "MapManager", ["bottom", "top"], [[files[0], contentY], [map[0], contentY]], 1);
+  }
+};
+
 const renderMermaidCanvas = async (canvas) => {
   if (!canvas.isConnected || !canvas.closest("dialog")?.open) return;
   if (canvas.dataset.rendered === "true" || canvas.dataset.rendering === "true") return;
@@ -3901,7 +4086,8 @@ const renderMermaidCanvas = async (canvas) => {
       label.setAttribute("transform", `translate(${x}, ${y})`);
     });
     const diagram = canvas.querySelector("svg");
-    // Keep Mermaid's native edge geometry so markers remain attached to nodes.
+    if (canvas.dataset.dataFlowLayout) placeUmlDataFlow(diagram, JSON.parse(canvas.dataset.dataFlowLayout));
+    // Fit the finished diagram after namespace labels and any fixed layout are applied.
     const bounds = diagram.getBBox();
     // Mermaid can place edge markers and HTML labels just outside getBBox().
     // A generous viewBox gutter keeps those details visible at every scale.
@@ -4000,6 +4186,7 @@ const makeUmlDiagram = (diagram) => {
   caption.textContent = diagram.title;
   canvas.className = "mermaid-canvas";
   canvas.dataset.mermaidSource = makeMermaidSource(diagram);
+  if (diagram.dataFlowLayout) canvas.dataset.dataFlowLayout = JSON.stringify({ ...diagram.dataFlowLayout, groups: diagram.groups, relations: diagram.relations });
   if (diagram.routing) canvas.dataset.routing = diagram.routing;
   if (diagram.edgeStyle) canvas.dataset.edgeStyle = diagram.edgeStyle;
   if (diagram.exactEndpoints) canvas.dataset.exactEndpoints = "true";
@@ -4807,7 +4994,7 @@ const buildProjectDetail = (project) => {
     return;
   }
 
-  let sectionIndex = project.showInGameScreens === false && modalFields.overview.hidden ? 1 : 3;
+  let sectionIndex = 3;
   if (principles.length) {
     const index = String(sectionIndex).padStart(2, "0");
     const item = document.createElement("li");
@@ -5098,6 +5285,7 @@ const openProject = (projectId) => {
   activeProject = project;
 
   modal.classList.toggle("is-collection", isCollection);
+  modal.classList.toggle("is-everwind-revised", projectId === "project-everwind-ai");
   modal.classList.toggle("is-graphics-showcase", Boolean(project.graphicsShowcase));
   const toolbar = modal.querySelector(".modal-toolbar");
   const shell = modal.querySelector(".modal-shell");
@@ -5116,7 +5304,7 @@ const openProject = (projectId) => {
   modalFields.feature.textContent = project.feature || "";
   modalFields.challenge.textContent = project.challenge || "";
   modalFields.solution.textContent = project.solution || "";
-  modalFields.gallerySection.hidden = isCollection || project.showInGameScreens === false;
+  modalFields.gallerySection.hidden = isCollection;
   modalFields.otherProjectsSection.hidden = !isCollection;
   modalFields.footer.hidden = isCollection;
   buildOtherProjects(project.otherProjects || []);
@@ -5146,7 +5334,8 @@ const openProject = (projectId) => {
   modalFields.architectureDiagram.replaceChildren();
   if (architectureOverview) {
     modalFields.architectureTitle.textContent = architectureOverview.title || "전체 시스템 흐름";
-    modalFields.architectureFlow.append(makeSystemFlow(architectureOverview.flow || []));
+    modalFields.architectureFlow.hidden = !architectureOverview.flow?.length;
+    if (architectureOverview.flow?.length) modalFields.architectureFlow.append(makeSystemFlow(architectureOverview.flow));
     if (architectureOverview.diagram) modalFields.architectureDiagram.append(makeUmlDiagram(architectureOverview.diagram));
     if (architectureOverview.contributions?.length) modalFields.architectureDiagram.append(makeDecisionList(architectureOverview.contributions, "design-decision-list", ["개인 구현", "공동 수정", "팀원 기반"]));
     if (architectureOverview.details?.length) modalFields.architectureDiagram.append(makeArchitectureDetailList(architectureOverview.details, "확장 구조도"));
