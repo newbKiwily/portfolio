@@ -87,13 +87,13 @@ const projects = {
   "project-everwind-ai": {
     type: "Main Project",
     title: "Everwind Revised Edition with AI",
-    period: "2026.11.09 - 2026.12.07 / 개인 프로젝트",
+    period: "2026.11.09 ~ 개발중 / 개인 프로젝트",
     overviewTitle: "서버 권위형 게임플레이와 데이터 기반 콘텐츠 제작 파이프라인",
     overview: "서버 권위: 클라이언트가 이동을 예측하면 서버가 위치를 검증하고, 몬스터 행동·전투 피해·채집·제작 결과를 확정합니다.\n데이터 기반 제작: Unity 커스텀 에디터에서 콘텐츠를 작성하고, 클라이언트 에셋과 서버 데이터를 함께 갱신합니다. 저장·생성 후 Addressables를 자동 빌드하며, 서버 데이터는 배포 후 재시작 시 적용됩니다.",
     motivationTitle: "AI를 활용한 빠른 코드 생성을 통해 상용 MMO RPG의 워크플레이스 구축",
     motivation: "AI Agent의 코드 생성과 Codex·Unity MCP 연동을 실제 개발에 활용하는 법을 익히고 싶었습니다. 이를 바탕으로 혼자 구현하기에는 시간이 많이 드는 서버 권위 구조와 상용 MMO RPG의 콘텐츠 제작 환경을 직접 설계하고 검증해 보고자 했습니다.",
     info: [
-      ["개발 기간", "2026.11.09 - 2026.12.07"],
+      ["개발 기간", "2026.11.09 ~ 개발중"],
       ["구성", "개인 프로젝트"],
       ["엔진", "Unity 6000.3.28f1"],
       ["서버", "C++20, WinSock2 IOCP"],
@@ -1437,7 +1437,6 @@ const everwindDesignDocument = {
       notes: [
         ["복원", "ScriptableObject의 정의 ID와 DB 진행 상태를 결합해 아이템·퀘스트 런타임 인스턴스를 구성합니다."],
         ["값 바인딩", "Prepared Statement로 쿼리 구조와 값 바인딩을 분리합니다."],
-        ["모델 근거", "다이어그램은 Queries.cpp에서 확인한 열과 조회 연결을 기준으로 정리한 논리 모델입니다."],
       ],
       tradeoff: "DDL이 없어 실제 PK/FK 제약·카디널리티·SQL 자료형은 확정하지 않았습니다. 스키마 SQL과 마이그레이션을 함께 관리해 물리 제약을 확인하고, 보상·제작·퀘스트 완료의 다중 테이블 트랜잭션과 주기 저장·DB 작업 큐, 누락 데이터의 기본 상태 정책을 보강하는 것이 개선 방향입니다.",
       features: [
@@ -1796,7 +1795,7 @@ clientDocument.features = clientDocument.features.filter((item) => !coreFeatureI
 serverDocument.features = serverDocument.features.filter((item) => !coreFeatureImplementationTitles.server.has(item.title));
 databaseDocument.features = databaseDocument.features.filter((item) => !coreFeatureImplementationTitles.database.has(item.title));
 
-clientDocument.summary = "현재 Unity 코드에서 확인되는 직접 참조, GetComponent·싱글톤 조회, 이벤트 구독 흐름을 모듈 단위로 정리했습니다. 이상적인 계층이 아니라 실제 호출 방향을 기준으로 표시합니다.";
+clientDocument.summary = "네트워크 수신과 메인 스레드 반영을 연결하고, 캐릭터 상태·전투·아이템·퀘스트·UI를 관리하는 Unity 클라이언트 구조입니다.";
 clientDocument.keywords = ["초기화", "네트워크", "상태 머신", "전투·스킬", "아이템", "퀘스트·튜토리얼", "UI"];
 clientDocument.notes = [
   ["반영 경계", "네트워크 데이터는 DataCenter에 보관하고 Unity 객체와 UI 변경은 메인 스레드 작업으로 전달합니다."],
@@ -1847,7 +1846,7 @@ clientDocument.architectureDetails = clientDocument.features
     summary: feature.summary,
     diagram: feature.diagram,
   }));
-serverDocument.summary = "현재 C++ 서버 코드의 포인터·스마트 포인터 멤버와 직접 호출 경로를 기준으로 정리했습니다. main에서 생성·연결하는 객체와 IOCP·Timer 실행 경계를 구현 상태 그대로 표시합니다.";
+serverDocument.summary = "IOCP 비동기 통신으로 요청을 받고, 패킷 처리·맵 관리·몬스터 보충·DB 조회와 저장을 연결하는 C++ 서버 구조입니다.";
 serverDocument.keywords = ["IOCP", "Session", "IOContext", "MapData", "Timer", "Queries", "DBManager"];
 serverDocument.notes = [
   ["레이어 경계", "IOCP 완료 처리는 PacketMethod에 요청을 넘기고, 게임 규칙과 SQL 실행은 각각 월드 객체와 Queries 경계에서 처리합니다."],
@@ -1896,7 +1895,7 @@ serverDocument.diagram = {
 };
 serverDocument.architectureDetails = [
   {
-    title: "실제 요청 처리 순서",
+    title: "요청 처리 순서",
     summary: "IOCP 완료 통지부터 패킷 복원·라우팅·월드 또는 DB 처리·응답 송신까지의 실행 순서입니다.",
     diagram: {
       title: "IOCP 요청 처리 시퀀스",
@@ -1930,7 +1929,7 @@ serverDocument.architectureDetails = [
   },
   {
     title: "스레드와 소유권 경계",
-    summary: "실제 std::thread 멤버와 shared_ptr·weak_ptr·unique_ptr·raw pointer 보관 위치를 코드 기준으로 표시합니다.",
+    summary: "Accept·IOCP·Timer 스레드와 객체 소유 관계",
     diagram: {
       title: "서버 스레드·소유권 UML",
       zoomable: true,
@@ -1967,7 +1966,7 @@ serverDocument.architectureDetails = [
 ];
 
 databaseDocument.title = "MariaDB 전체 게임 상태 테이블";
-databaseDocument.summary = "계정·캐릭터·인벤토리·퀘스트 진행·맵·몬스터 정의를 서버 쿼리에서 확인되는 조회 연결을 기준으로 정리했습니다.";
+databaseDocument.summary = "계정·캐릭터·인벤토리·퀘스트 진행을 저장하고, 맵과 몬스터 스폰 정보를 관리하는 데이터베이스 구조입니다.";
 databaseDocument.keywords = ["UserAccount", "UserInfo", "Inventory", "UserQuest", "UserQuestProgress", "MapInfo", "Monster"];
 databaseDocument.architectureTitle = "전체 테이블 관계 구조";
 databaseDocument.notes = [];
@@ -1975,7 +1974,7 @@ databaseDocument.tradeoff = "DDL이 없어 실제 PK·FK 제약과 SQL 자료형
 databaseDocument.diagram = {
   kind: "er",
   title: "전체 게임 상태 테이블 ERD",
-  caption: "Mermaid ERD · Queries.cpp 조회 컬럼과 JOIN 경로 기준 / 물리 제약 미확인",
+  caption: "Mermaid ERD · 물리 제약 미확인",
   zoomable: true,
   source: String.raw`erDiagram
     direction LR
@@ -2235,8 +2234,10 @@ everwindDesignDocument.modalLabel = "EVERWIND / SYSTEM ARCHITECTURE";
 everwindDesignDocument.modalTitle = "시스템 아키텍처";
 everwindDesignDocument.kicker = "EVERWIND / SYSTEM ARCHITECTURE";
 everwindDesignDocument.title = "Client·Server·Database를 연결하는 전체 시스템 구조";
-everwindDesignDocument.summary = "현재 코드에서 확인되는 클래스와 직접 호출 경로를 기준으로 Unity 클라이언트의 수신 처리, TCP 패킷 경계, C++ IOCP 서버의 요청 처리, MariaDB 영속화 흐름을 정리했습니다. 이상적인 계층 구조가 아니라 실제 구현 상태를 표시하며, 개별 기능 구현은 프로젝트 상세보기의 Core Features와 Other Functions에서 확인할 수 있습니다.";
-everwindDesignDocument.keywords = ["NetworkClient", "PacketHeader", "IOCPServer", "PacketMethod", "Queries", "MariaDB"];
+everwindDesignDocument.summary = "개별 기능 구현은 프로젝트 상세보기의 Core Features와 Other Functions에서 확인할 수 있습니다.";
+everwindDesignDocument.keywords = [];
+everwindDesignDocument.technicalDocs.forEach((documentItem) => { documentItem.keywords = []; });
+clientDocument.architectureDetails = [];
 everwindDesignDocument.diagram = {
   title: "EVERWIND 전체 시스템 데이터 흐름",
   direction: "LR",
@@ -4548,6 +4549,7 @@ const buildDesignDocument = (documentData) => {
   designFields.title.textContent = documentData.title;
   designFields.summary.textContent = documentData.summary;
   designFields.keywords.replaceChildren(...makeKeywordList(documentData.keywords).children);
+  designFields.keywords.hidden = !documentData.keywords?.length;
   designFields.systemFlow.replaceChildren(...makeSystemFlow(documentData.systemFlow).children);
   designFields.systemFlow.hidden = !(documentData.systemFlow || []).length;
   designFields.overallDiagram.replaceChildren();
@@ -4593,6 +4595,7 @@ const buildDesignDocument = (documentData) => {
     label.textContent = documentItem.label;
     title.textContent = documentItem.title;
     summary.textContent = documentItem.summary;
+    summary.hidden = !documentItem.summary;
     headingGroup.append(label, title, summary);
     header.append(number, headingGroup);
     architectureTitle.textContent = documentItem.architectureTitle
@@ -4610,7 +4613,9 @@ const buildDesignDocument = (documentData) => {
     const architectureDetails = makeArchitectureDetailList(documentItem.architectureDetails);
     if (architectureDetails) architectureSection.append(architectureDetails);
     featureSection.append(featureTitle, featureList);
-    article.append(header, makeKeywordList(documentItem.keywords), architectureSection);
+    article.append(header);
+    if (documentItem.keywords?.length) article.append(makeKeywordList(documentItem.keywords));
+    article.append(architectureSection);
     if (!architectureOnly) {
       article.append(featureSection);
       if (documentItem.tradeoff) article.append(makeLimitations(documentItem.tradeoff));
