@@ -10,7 +10,7 @@
       type="image/svg+xml"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2313192b'/%3E%3Cpath fill='%23ff9635' d='M8 8h16v4H8zM8 12h4v12H8zM20 12h4v12h-4zM12 20h8v4h-8z'/%3E%3Cpath fill='%23ffe18c' d='M12 12h8v4h-8z'/%3E%3C/svg%3E"
     />
-    <link rel="stylesheet" href="styles.css?v=c94b1ce593" />
+    <link rel="stylesheet" href="styles.css?v=20261211-cards4" />
   </head>
   <body>
     <div class="scanline" aria-hidden="true"></div>
@@ -383,7 +383,10 @@
               <h3 id="modal-architecture-title">전체 시스템 흐름</h3>
             </div>
             <div id="modal-architecture-flow"></div>
-            <div id="modal-architecture-diagram"></div>
+            <details class="system-uml-collapse" id="modal-architecture-collapse">
+              <summary>전체 구조 UML <span class="collapse-chevron" aria-hidden="true"></span></summary>
+              <div id="modal-architecture-diagram"></div>
+            </details>
           </section>
           <div class="modal-overview-grid">
             <article class="modal-concept">
@@ -431,7 +434,7 @@
             <div class="troubleshooting-list" id="modal-troubleshooting-list"></div>
           </section>
           <section class="modal-reflection" id="modal-reflection" aria-labelledby="modal-reflection-heading" hidden>
-            <div class="modal-section-title"><span id="modal-reflection-index">06</span><h3 id="modal-reflection-heading">Reflection</h3></div>
+            <div class="modal-section-title"><h3 id="modal-reflection-heading">Reflection</h3></div>
             <article class="modal-reflection-card">
               <h4 id="modal-reflection-title"></h4>
               <p id="modal-reflection-copy"></p>
@@ -480,6 +483,18 @@
             </section>
           </main>
         </div>
+      </div>
+    </dialog>
+    <dialog class="design-modal topic-modal" id="topic-modal" aria-labelledby="topic-modal-title">
+      <div class="design-modal-shell">
+        <header class="design-modal-header">
+          <div>
+            <p class="project-type" id="topic-modal-category"></p>
+            <h2 id="topic-modal-title"></h2>
+          </div>
+          <button class="design-modal-close" type="button" aria-label="주제 상세보기 닫기">×</button>
+        </header>
+        <div id="topic-modal-content"></div>
       </div>
     </dialog>
     <dialog class="design-modal feature-design-modal" id="feature-design-modal" aria-labelledby="feature-design-title">
@@ -547,6 +562,6 @@
     <template id="certificates-mentoring">
                       <div class="resume-certificate"><img src="assets/resume/certificates/2025-2-mentor.png" alt="" loading="lazy" width="990" height="1400" /><span><strong>2025.2</strong><small>멘토링 수료증</small></span></div>
                     </template>
-    <script src="script.js?v=ac54519e6b"></script>
+    <script src="script.js?v=20261211-autoplay"></script>
   </body>
 </html>

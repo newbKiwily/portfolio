@@ -1,0 +1,159 @@
+{
+  "date": "2026-12-11",
+  "generator": "Built-in image_gen.imagegen",
+  "template": "artifact-template-pixel-portfolio-explainers",
+  "referenceCommit": "b642738a7552c4099032c1596c55f072345887ac",
+  "sourceBranch": "main",
+  "repository": "https://github.com/newbKiwily/Ever_Wind/tree/main",
+  "referenceImages": [
+    "assets/gep/explainers/craft.png",
+    "assets/everwind-combat.png",
+    "assets/everwind-equipment.png"
+  ],
+  "stylePrompt": "Use case: infographic-diagram. Asset: one compact EverWind portfolio explainer, landscape 1536x1024. Use reference 1 ONLY for pixel rendering, warm off-white background #fbfaf5, dark navy lettering, mint and pale amber panels and bold pixel objects. User explicitly requests MUCH LESS information than reference 1: exactly THREE large panels in ONE horizontal row, compact margins; NO large heading, NO footer, NO summary paragraph, NO decorative filler. The entire image should be readable at 470px display width. Only 3 short Korean panel labels, maximum 7 Korean characters per label, no code identifiers unless specifically required. Use references 2 and 3 for the actual EverWind protagonist: a blonde anime young woman with long ponytail, dark charcoal fitted armor, pale legs, green hair accessory, vivid red tall boots, slender silver sword. Render her as a crisp pixel character preserving these features, NOT the brown-haired scarf boy of reference 1. Grass terrain, grey angular rocks, pine forest cues only where useful. Monsters ONLY black/brown eight-legged spiders and grey sword-wielding skeletons from reference 2. No other monsters, no blue wizard, no archer. Distinguish visual analogy from a gameplay screenshot by the illustrated pixel style. Arrows connect panels left to right. Exactly the requested labels below. Do not invent code logic, measurements, statistics or mechanics. ",
+  "assets": [
+    {
+      "id": "content",
+      "path": "assets/everwind/explainers/compact/core-01-content.png",
+      "prompt": "Panel labels exactly \"콘텐츠 정의\" → \"실행 상태\" → \"기능 확장\". Panel 1: mint cards with a sword item, recipe parchment, quest scroll, each a separate reusable definition. Panel 2: blonde heroine plus separate small live inventory stack / quest progress card, visually separating reusable definitions from per-player runtime data. Panel 3: amber branching sword skill cards and heroine using a sword technique. Factual basis: InventoryItem and CraftItemRecipe ScriptableObjects; Quest definition versus QuestProgressData; abstract Skill and subclasses. Do not imply a server-authoritative combat system.",
+      "evidence": [
+        "Everwind/Assets/Scripts/Item/InventoryItem.cs",
+        "Everwind/Assets/Scripts/Item/CraftItemRecipe.cs",
+        "Everwind/Assets/Scripts/Quest/QuestManager.cs",
+        "Everwind/Assets/Scripts/Skill/Skill.cs"
+      ]
+    },
+    {
+      "id": "iocp",
+      "path": "assets/everwind/explainers/compact/core-02-iocp.png",
+      "prompt": "Panel labels exactly \"수신 누적\" → \"패킷 분리\" → \"순차 송신\". Panel 1: small blonde heroine client sends fragmented colored square packet chunks into a mint buffer tray. Panel 2: server box groups chunks by a header into whole outlined packets. Panel 3: amber queue with three sealed packet tiles exiting one by one toward another heroine client. A subtle small loop chain around a server session box illustrates retained lifetime, without extra words. Factual basis: Session recvBuffer_ header Length framing, shared_ptr in IOContext, sendQueue_ with sending_ serialized sends. No claim about partial-send retry.",
+      "evidence": [
+        "Everwind/EverWindServer/LoginServer/Network/Session.cpp",
+        "Everwind/EverWindServer/LoginServer/Network/Session.h"
+      ]
+    },
+    {
+      "id": "multiplayer",
+      "path": "assets/everwind/explainers/compact/core-03-map.png",
+      "prompt": "Panel labels exactly \"맵 소속\" → \"같은 맵 전파\" → \"소속 변경\". Panel 1: two separated mint/amber grassy map platforms, two blonde heroine player instances in mint and one in amber. Panel 2: packet arrow travels only between two players on the mint platform; amber platform has no packet arrow. Panel 3: one heroine walks through a portal arrow from old platform into new platform, with small membership token moving with her. Only spiders/skeletons as small background world occupants. Factual basis: MapData AddSession/RemoveSession; BroadcastEx/All iterate sessionsInMap_. Do not show monsters as server simulated.",
+      "evidence": [
+        "Everwind/EverWindServer/LoginServer/MapData.cpp",
+        "Everwind/EverWindServer/LoginServer/Logic/PacketMethod.cpp"
+      ]
+    },
+    {
+      "id": "hud",
+      "path": "assets/everwind/explainers/compact/other-01-hud.png",
+      "prompt": "Panel labels exactly \"플레이어 연결\" → \"상태 이벤트\" → \"화면 갱신\". Show blonde heroine arriving with a clean chain-link icon, then her taking a small hit from a skeleton causing an envelope event, then three simple HUD objects: HP bar, portrait and skill buttons. Arrows mean UI subscriptions and display updates. Factual basis DisplayUIManager BindToPlayer unsubscribes previous player and subscribes OnTakeDamage, UIEvents local-player-spawn rebinding; HP fill and profile requests. No numeric HP or unverified performance claims.",
+      "evidence": [
+        "Everwind/Assets/Scripts/UI/DisplayUI/DisplayUIManager.cs",
+        "Everwind/Assets/Scripts/UI/UIEvents.cs"
+      ]
+    },
+    {
+      "id": "popup",
+      "path": "assets/everwind/explainers/compact/other-02-popup.png",
+      "prompt": "Panel labels exactly \"팝업 열기\" → \"입력 분리\" → \"팝업 닫기\". Blonde heroine opening inventory with sword slot and small quest list in mint first panel. Middle amber panel shows cursor controlling inventory and a camera symbol paused with pause bars; heroine stays in field behind. Third mint panel closes window, camera symbol resumes using play triangle. Factual PopUpUIManager IsPopUpOn and UIEvents.SetPopupOpenState; InputManager and CameraMoving gate game camera controls. Include death UI as a small grey revive window icon only, do not show gore or invent respawn timers.",
+      "evidence": [
+        "Everwind/Assets/Scripts/UI/PopUpUIManager.cs"
+      ]
+    },
+    {
+      "id": "routing",
+      "path": "assets/everwind/explainers/compact/other-03-routing.png",
+      "prompt": "Panel labels exactly \"패킷 수신\" → \"요청 분기\" → \"DB 처리\". Blonde heroine client sends a packet marked only \"ID\" into grey C++ server. Middle amber branch sign splits into a grassy same-map platform and a database query path; make clear NOT every gameplay packet writes database. Third mint cylinder database connected only to query path with small key and saved inventory sword icons. Factual IOCPServer packet ID switch, PacketMethod handles sessions/maps and calls Queries, Queries contains SQL. Do not depict microservices or a server-authoritative game processor.",
+      "evidence": [
+        "Everwind/EverWindServer/LoginServer/Network/IOCPServer.cpp",
+        "Everwind/EverWindServer/LoginServer/Logic/PacketMethod.cpp",
+        "Everwind/EverWindServer/LoginServer/DB/Queries.cpp"
+      ]
+    },
+    {
+      "id": "persistence",
+      "path": "assets/everwind/explainers/compact/other-04-persistence.png",
+      "prompt": "Panel labels exactly \"상태 저장\" → \"DB 보관\" → \"접속 복원\". Blonde heroine with position pin, sword inventory card and quest scroll puts save envelope toward database. Center amber database shelves hold those three separate icons. Third mint heroine returns through login doorway and receives position pin, sword inventory card, quest scroll. Factual movement/map save requests and normal logout inventory/stat/quest requests; login loads saved state. Do NOT claim automatic saving after crash or transaction atomicity.",
+      "evidence": [
+        "Everwind/Assets/Scripts/Server/NetworkClient.cs",
+        "Everwind/EverWindServer/LoginServer/Logic/PacketMethod.cpp",
+        "Everwind/EverWindServer/LoginServer/DB/Queries.cpp"
+      ]
+    },
+    {
+      "id": "combat",
+      "path": "assets/everwind/explainers/compact/other-05-combat.png",
+      "prompt": "Panel labels exactly \"상태 진입\" → \"행동 갱신\" → \"상태 종료\". Blonde heroine changes idle stance to sword combat stance in mint. Middle amber shows sword-swing action toward grey skeleton with a small clock tick at impact. Third mint heroine returns to next movement/idle stance, previous state card neatly closes. Factual PlayerStateContexter ChangeState ExitState then EnterState, UpdateState; attack state uses animation timing and skill actions. No extra combo systems, no damage statistics, no authoritative server claim.",
+      "evidence": [
+        "Everwind/Assets/Scripts/States/PlayerStateContexter.cs",
+        "Everwind/Assets/Scripts/States/AttackState.cs",
+        "Everwind/Assets/Scripts/States/AnimationContexter.cs"
+      ]
+    },
+    {
+      "id": "events",
+      "path": "assets/everwind/explainers/compact/other-06-events.png",
+      "prompt": "Panel labels exactly \"행동 완료\" → \"이벤트 발행\" → \"목표 갱신\". Blonde heroine defeating grey skeleton and small obtained herb and crafted sword icons. Middle amber envelope hub fans out with TWO arrows. Third mint separate quest-scroll progress checklist and tutorial current-step card, each receiving its own arrow. Factual PlayEvents OnCombatEnemyKilled, OnGatherCompleted, OnCraftCompleted, QuestManager matching condition type and target ID; tutorial active-step subscribes/unsubscribes. No numeric targets, no extra achievements.",
+      "evidence": [
+        "Everwind/Assets/Scripts/PlayEvents.cs",
+        "Everwind/Assets/Scripts/Quest/QuestManager.cs"
+      ]
+    },
+    {
+      "id": "ownership",
+      "path": "assets/everwind/explainers/compact/other-07-ownership.png",
+      "prompt": "Panel labels exactly \"소유자 계산\" → \"요청 검사\" → \"원격 보간\". Left mint blonde heroine client guides a black spider along a few footprint positions with small crown over client indicating owner. Center amber server box with shield check and a single death envelope; duplicate second envelope blocked by small cross. Right mint remote heroine client observes SAME spider moving smoothly between dotted position samples. Factual CurrentOwnerDbId owner computes movement, server checks owner on some move/attack/death requests, others Vector3.Lerp; death request duplicate limit. Do NOT show fully server-simulated monster AI.",
+      "evidence": [
+        "Everwind/Assets/Scripts/Enemy/EnemyNetworkSync.cs",
+        "Everwind/EverWindServer/LoginServer/Logic/PacketMethod.cpp"
+      ]
+    },
+    {
+      "id": "init",
+      "path": "assets/everwind/explainers/compact/trouble-01-initialization.png",
+      "prompt": "Panel labels exactly \"공통 등록\" → \"우선순위\" → \"월드 후 준비\". Left mint small different manager blocks enter same registration tray under blonde heroine. Middle amber orderly stair steps service boxes first, ingame boxes after, small clock. Right mint grassy world platform with heroine, skeleton and spider already assembled, THEN a check stamp on in-game manager boxes. Factual SingletonBasest common base, SingletonManager Register divides Priority <0 / >=0, InitializeServer/InitializeIngame sort ascending; WorldLoader initialization. No dependency graph invented.",
+      "evidence": [
+        "Everwind/Assets/Scripts/SingletonBasest.cs",
+        "Everwind/Assets/Scripts/SingletonManager.cs",
+        "Everwind/Assets/Scripts/Server/Loader/WorldLoader.cs"
+      ]
+    },
+    {
+      "id": "world",
+      "path": "assets/everwind/explainers/compact/trouble-02-world.png",
+      "prompt": "Panel labels exactly \"수신 보관\" → \"이전 월드 정리\" → \"새 월드 조립\". Left mint network packet envelopes enter queue tray beside blonde heroine and a main-thread handoff arrow. Middle amber old grassy platform faded ghost objects removed, a target-HP UI card closes with erase icon. Right mint new grassy platform has heroine, grey skeleton and black spider; a location pin settles on ground. Factual DataCenter queues and UnityMainThreadDispatcher, WorldLoader clears map, other players and target UI, temporarily disables CharacterController for relocation. Do not label all objects destroyed if player retained.",
+      "evidence": [
+        "Everwind/Assets/Scripts/Server/UnityMainThreadDispatcher.cs",
+        "Everwind/Assets/Scripts/Server/DataCenter.cs",
+        "Everwind/Assets/Scripts/Server/Loader/WorldLoader.cs"
+      ]
+    },
+    {
+      "id": "refill",
+      "path": "assets/everwind/explainers/compact/trouble-03-refill.png",
+      "prompt": "Panel labels exactly \"부족분 확인\" → \"신규 개체 전송\" → \"지면 보정\". Left mint timer beside grassy map with two occupied monster slots and one empty outline; no numbers. Middle amber server sends ONE new black spider envelope, existing grey skeleton remains without retransmit arrows; ID check shield means duplicate rejection. Right mint new spider placed onto sloping grassy ground by a straight DOWNWARD ray, blonde heroine watches; no floating monster. Factual TimerManager repeats, MapData.RefillEnemy returns only spawnedEnemies, instance IDs dedup, Physics.Raycast hit.point.y. Do not imply NavMesh.",
+      "evidence": [
+        "Everwind/EverWindServer/LoginServer/TimerManager.cpp",
+        "Everwind/EverWindServer/LoginServer/MapData.cpp",
+        "Everwind/Assets/Scripts/Server/Loader/WorldLoader.cs"
+      ]
+    },
+    {
+      "id": "animation",
+      "path": "assets/everwind/explainers/compact/trouble-04-animation.png",
+      "prompt": "Panel labels exactly \"공통 전이\" → \"클립 교체\" → \"개체별 표현\". Left mint three tiny state cards connected by arrows with no text, blonde heroine standing beside. Middle amber animation filmstrip tile being replaced in same frame with swap arrows. Right mint blonde sword heroine, grey sword skeleton, black spider each demonstrate their own attack pose on small grass tiles. Factual AnimatorOverrideController initialized from runtimeAnimatorController, AnimationSet key clips overridden, SkillSpeed changes per attack; enemies clip overrides. Do not imply all entities share same exact state machine if not verified, simply common transition concept and per-entity clips.",
+      "evidence": [
+        "Everwind/Assets/Scripts/States/AnimationContexter.cs",
+        "Everwind/Assets/Scripts/States/AnimationSet.cs",
+        "Everwind/Assets/Scripts/Enemy/Enemy.cs"
+      ]
+    },
+    {
+      "id": "minimap",
+      "path": "assets/everwind/explainers/compact/trouble-05-minimap.png",
+      "prompt": "Panel labels exactly \"맵별 보정\" → \"현재 맵 조회\" → \"위치 일치\". Left mint a grassy mini-island with blonde heroine, grey rocks and two rotated transparent map-image sheets align using small rotate/scale/move handles. Middle amber current-map card chosen from stack at UI start, small refresh arrow. Right mint clean circular or square minimap where heroine marker and map landmarks align, visible heroine on actual grassy world below. Factual MapData MinimapImage, Position, Rotation, Scale; DisplayUIManager.Start SyncMinimapImage reads DataCenter.loginData.MapId. Do not invent GPS pathfinding.",
+      "evidence": [
+        "Everwind/Assets/Scripts/UI/MapData.cs",
+        "Everwind/Assets/Scripts/UI/DisplayUI/DisplayUIManager.cs"
+      ]
+    }
+  ]
+}

@@ -3227,24 +3227,24 @@ useLspOrthogonalRouting(littleSurvivalProject.architectureOverview.diagram);
 const everwindVisualRoot = "assets/everwind/explainers";
 const everwindCoreVisuals = [
   {
-    key: "everwind-content", file: "core-features/01-content-extension.png",
+    key: "everwind-content", file: "compact/core-01-content.png",
     brief: "아이템·레시피·퀘스트의 정의와 실행 상태를 분리하고, 스킬은 추상 타입과 파생 클래스로 확장합니다.",
     keywords: ["정의와 실행 상태", "추상 타입", "파생 클래스"],
   },
   {
-    key: "everwind-iocp", file: "core-features/02-iocp-packet-lifetime.png",
+    key: "everwind-iocp", file: "compact/core-02-iocp.png",
     brief: "shared_ptr·weak_ptr로 세션 소유권과 참조를 구분합니다. 누적 버퍼로 패킷을 분리하고 송신 큐에서 한 건씩 전송합니다.",
     keywords: ["shared_ptr", "weak_ptr", "누적 버퍼", "송신 큐"],
   },
   {
-    key: "everwind-multiplayer", file: "core-features/03-map-multiplayer.png",
+    key: "everwind-multiplayer", file: "compact/core-03-map.png",
     brief: "세션을 맵별로 구분하고 같은 맵 사용자에게만 입장·이동·퇴장을 전달합니다. 맵 이동 시 이전 맵에서 빠지고 새 맵에 등록됩니다.",
     keywords: ["맵별로 구분", "같은 맵 사용자", "입장·이동·퇴장", "새 맵에 등록"],
   },
 ];
 const everwindTroubleshootingVisuals = [
   {
-    key: "everwind-initialization", file: "troubleshooting/01-singleton-initialization.png",
+    key: "everwind-initialization", file: "compact/trouble-01-initialization.png",
     problem: "매니저 생성만으로 초기화 완료를 보장할 수 없어, 씬 전환 중 준비되지 않은 참조를 사용했습니다.",
     solution: "등록과 초기화를 분리하고 우선순위로 실행합니다. 서비스는 먼저, 인게임 매니저는 월드 조립 후 준비합니다.",
     keywords: ["초기화 완료", "준비되지 않은 참조", "등록과 초기화", "우선순위", "월드 조립 후"],
@@ -3256,7 +3256,7 @@ const everwindTroubleshootingVisuals = [
     keywords: ["제네릭 싱글톤", "비제네릭 공통 베이스", "타입별 접근", "인스턴스 수명"],
   },
   {
-    key: "everwind-world-transition", file: "troubleshooting/03-world-transition-cleanup.png",
+    key: "everwind-world-transition", file: "compact/trouble-02-world.png",
     problem: "맵 이동 후 이전 오브젝트·전투 상태·타깃 UI가 남고, 위치 보정이 새 좌표와 충돌했습니다.",
     solution: "이전 맵 소속과 월드 상태를 정리한 뒤 새 월드를 조립합니다. 좌표 적용 중에는 CharacterController를 잠시 끕니다.",
     keywords: ["전투 상태", "타깃 UI", "위치 보정", "월드 상태를 정리", "CharacterController"],
@@ -3268,19 +3268,19 @@ const everwindTroubleshootingVisuals = [
     keywords: ["몬스터 제어", "중복 사망 요청", "보간", "Owner 검증", "중복 요청 제한"],
   },
   {
-    key: "everwind-refill", file: "troubleshooting/05-refill-ground-height.png",
+    key: "everwind-refill", file: "compact/trouble-03-refill.png",
     problem: "클라이언트별 리젠과 전체 목록 재전송으로 중복 생성이 발생하고, 스폰 좌표가 경사진 지형 높이와 맞지 않았습니다.",
     solution: "서버가 부족한 수량만 보충해 신규 개체를 전송합니다. 클라이언트는 인스턴스 ID로 중복을 거르고 Raycast로 높이를 보정합니다.",
     keywords: ["중복 생성", "지형 높이", "부족한 수량", "신규 개체", "인스턴스 ID", "Raycast"],
   },
   {
-    key: "everwind-animation", file: "troubleshooting/06-animator-overrides.png",
+    key: "everwind-animation", file: "compact/trouble-04-animation.png",
     problem: "공격·피격마다 Animator 상태를 늘리면 전이 구조가 반복되고, 같은 행동의 클립·속도 차이를 관리하기 어려웠습니다.",
     solution: "공통 전이는 유지하고 개체별 Animator Override로 키 클립을 교체합니다. 애니메이션 세트와 공격별 속도로 표현을 나눕니다.",
     keywords: ["전이 구조", "클립·속도", "공통 전이", "Animator Override", "애니메이션 세트"],
   },
   {
-    key: "everwind-minimap", file: "troubleshooting/07-minimap-alignment.png",
+    key: "everwind-minimap", file: "compact/trouble-05-minimap.png",
     problem: "미니맵 이미지와 월드 좌표가 어긋나고, UI 준비가 늦으면 맵 변경 이벤트를 놓쳤습니다.",
     solution: "맵별 이미지·위치·회전·크기 보정값을 함께 적용합니다. UI 시작 시 현재 맵을 다시 조회해 초기 표시를 맞춥니다.",
     keywords: ["월드 좌표", "맵 변경 이벤트", "보정값", "현재 맵을 다시 조회"],
@@ -3427,13 +3427,13 @@ everwindProject.troubleshooting = everwindProject.troubleshooting.filter((featur
 everwindDesignDocument.troubleshooting = everwindDesignDocument.troubleshooting.filter((feature) => ![ewBaseDoc, ewOwnerDoc].includes(feature));
 
 const everwindOtherVisuals = [
-  { file: "other-functions/02-hud-combat-feedback.png", keywords: ["UI 이벤트", "재바인딩", "화면에 반영"] },
-  { file: "other-functions/03-quest-popup-death-ui.png", keywords: ["퀘스트 진행 상태", "UI 조작", "카메라 조작", "중복 소비"] },
-  { file: "other-functions/04-routing-db-boundary.png?v=technical-v2", keywords: ["Packet ID", "세션·월드·Queries", "SQL"] },
-  { file: "core-features/04-persistence.png", keywords: ["위치·맵 저장", "정상 로그아웃", "상태 저장 요청", "로그인 조회"] },
-  { file: "core-features/05-combat-state-flow.png", keywords: ["진입·갱신·종료", "상태 클래스", "타격 시점"] },
-  { file: "core-features/06-quest-tutorial-events.png", keywords: ["이벤트", "직접 의존하지 않게"] },
-  { file: "troubleshooting/04-monster-ownership.png", keywords: ["소유 클라이언트", "보간", "소유자", "중복 사망 요청"] },
+  { file: "compact/other-01-hud.png", keywords: ["UI 이벤트", "재바인딩", "화면에 반영"] },
+  { file: "compact/other-02-popup.png", keywords: ["퀘스트 진행 상태", "UI 조작", "카메라 조작", "중복 소비"] },
+  { file: "compact/other-03-routing.png", keywords: ["Packet ID", "세션·월드·Queries", "SQL"] },
+  { file: "compact/other-04-persistence.png", keywords: ["위치·맵 저장", "정상 로그아웃", "상태 저장 요청", "로그인 조회"] },
+  { file: "compact/other-05-combat.png", keywords: ["진입·갱신·종료", "상태 클래스", "타격 시점"] },
+  { file: "compact/other-06-events.png", keywords: ["이벤트", "직접 의존하지 않게"] },
+  { file: "compact/other-07-ownership.png", keywords: ["소유 클라이언트", "보간", "소유자", "중복 사망 요청"] },
 ];
 everwindProject.otherFeatures.forEach((feature, index) => {
   const visual = everwindOtherVisuals[index];
@@ -3561,7 +3561,6 @@ const modalFields = {
   troubleshootingIndex: modal.querySelector("#modal-troubleshooting-index"),
   troubleshooting: modal.querySelector("#modal-troubleshooting-list"),
   reflectionSection: modal.querySelector("#modal-reflection"),
-  reflectionIndex: modal.querySelector("#modal-reflection-index"),
   reflectionTitle: modal.querySelector("#modal-reflection-title"),
   reflectionCopy: modal.querySelector("#modal-reflection-copy"),
   story: modal.querySelector(".modal-story"),
@@ -3749,6 +3748,7 @@ const makeOutlineButton = (label, targetId, summary = "", keywords = []) => {
 };
 
 const appendEmphasizedText = (target, copy, emphasis = []) => {
+  copy = String(copy ?? "");
   const terms = [...new Set(emphasis)]
     .filter((term) => term && copy.includes(term))
     .sort((left, right) => right.length - left.length);
@@ -4631,11 +4631,10 @@ const makeInlineVisualExplanation = (feature, implementation, project) => {
   const pair = document.createElement("div");
   const summary = document.createElement("figure");
   const image = document.createElement("img");
-  const caption = document.createElement("figcaption");
   content.className = "lsp-inline-explanation";
   if (visual.problem) {
     brief.className = "lsp-troubleshooting-summary";
-    [["문제 상황", visual.problem], ["해결 방법", visual.solution]].forEach(([label, copy]) => {
+    [["문제 상황", visual.problem], [visual.solutionLabel || "해결 방법", visual.solution]].forEach(([label, copy]) => {
       const block = document.createElement("section");
       const heading = document.createElement("h5");
       const description = document.createElement("p");
@@ -4651,15 +4650,15 @@ const makeInlineVisualExplanation = (feature, implementation, project) => {
   }
   pair.className = "lsp-visual-pair";
   summary.className = "lsp-summary-figure";
-  image.src = visual.src || `assets/gep/explainers/${visual.key}.png`;
+  const imageSource = visual.src || (visual.key ? `assets/gep/explainers/${visual.key}.png` : null);
+  if (imageSource) image.src = imageSource;
   image.alt = visual.alt;
   image.loading = "lazy";
   image.decoding = "async";
   image.width = 1536;
   image.height = 1024;
-  caption.textContent = "구현 흐름 요약 · 이해를 돕는 개념 그림";
-  summary.append(image, caption);
-  pair.append(summary);
+  summary.append(image);
+  if (imageSource) pair.append(summary);
   content.append(brief, pair);
   const media = feature.media || feature.video || feature.resultMedia;
   if (media?.src) {
@@ -4668,7 +4667,7 @@ const makeInlineVisualExplanation = (feature, implementation, project) => {
     const asset = document.createElement(isImage ? "img" : "video");
     const title = document.createElement("figcaption");
     result.className = "lsp-inline-result";
-    title.textContent = isImage ? media.title : "구현 결과 · 바로 재생";
+    title.textContent = isImage ? (media.title || "결과 화면") : "결과 영상";
     asset.src = media.src;
     if (isImage) {
       asset.alt = media.title || `${feature.title} 관련 플레이 화면`;
@@ -4682,8 +4681,11 @@ const makeInlineVisualExplanation = (feature, implementation, project) => {
       asset.setAttribute("aria-label", media.title || `${feature.title} 결과 영상`);
     }
     result.append(title, asset);
-    content.append(result);
+    pair.append(result);
   }
+  if (feature.comparisonMedia) pair.append(makeGraphicsComparison(feature.comparisonMedia));
+  pair.classList.toggle("has-paired-media", pair.children.length > 1);
+  pair.hidden = pair.children.length === 0;
   if (implementation) {
     const details = document.createElement("details");
     const toggle = document.createElement("summary");
@@ -4714,7 +4716,10 @@ const makeInlineVisualExplanation = (feature, implementation, project) => {
     intentSection.append(intentHeading, intentCopy);
     methodSection.append(methodHeading, makeDecisionList(implementation.decisions, "design-decision-list", implementation.keywords));
     context.append(intentSection, methodSection);
-    panel.append(makeKeywordList(implementation.keywords), context);
+    const popupKeywords = new Set(feature.keywords || feature.emphasis || []);
+    const detailKeywords = (implementation.keywords || []).filter((keyword) => !popupKeywords.has(keyword));
+    if (detailKeywords.length) panel.append(makeKeywordList(detailKeywords));
+    panel.append(context);
     if (implementation.flowDiagram) panel.append(makeUmlDiagram(implementation.flowDiagram));
     if (implementation.diagram) panel.append(makeUmlDiagram(implementation.diagram));
     if (implementation.sources?.length) {
@@ -4883,7 +4888,6 @@ const buildGraphicsShowcase = (project) => {
   modalFields.troubleshootingSection.querySelector(".modal-section-title h3").textContent = "Implemented Functions";
   modalFields.featuresIndex.textContent = "03";
   modalFields.troubleshootingIndex.textContent = "04";
-  modalFields.reflectionIndex.textContent = "05";
   const addOutline = (number, title, target, items = []) => {
     const entry = document.createElement("li");
     const index = document.createElement("span");
@@ -4967,7 +4971,204 @@ const buildGraphicsShowcase = (project) => {
   });
 };
 
+const topicModal = document.querySelector("#topic-modal");
+const topicTitle = topicModal.querySelector("#topic-modal-title");
+const topicCategory = topicModal.querySelector("#topic-modal-category");
+const topicContent = topicModal.querySelector("#topic-modal-content");
+const topicClose = topicModal.querySelector(".design-modal-close");
+const topicEntries = new Map();
+let topicOpener = null;
+
+modal.querySelector("#modal-architecture-collapse").addEventListener("toggle", (event) => {
+  if (event.currentTarget.open) event.currentTarget.querySelectorAll(".mermaid-canvas").forEach(queueMermaidRender);
+});
+
+const getTopicImplementation = (project, feature, type, index) => {
+  if (feature.inlineImplementation) return feature.inlineImplementation;
+  const documents = project.designDocument;
+  const documentFeature = type === "otherFeatures"
+    ? documents?.coreFeatures?.[feature.implementationIndex]
+    : type === "coreFeatures"
+      ? documents?.coreFeatures?.find((item) => item.title === feature.title)
+      : documents?.troubleshooting?.[index];
+  if (documentFeature) return documentFeature;
+  return {
+    intent: feature.why || feature.summary || feature.copy || feature.problem || "",
+    keywords: feature.keywords || feature.emphasis || [],
+    decisions: feature.details || feature.flow || [[type === "troubleshooting" ? "해결 방법" : "설계 방식", feature.how || feature.solution || feature.copy || feature.summary || ""]],
+    diagram: feature.diagram,
+    implementationSections: feature.implementationSections,
+    sources: feature.sources,
+    tradeoff: feature.tradeoff,
+  };
+};
+
+const playPopupVideos = (root) => {
+  root.querySelectorAll("video").forEach((video) => {
+    if (video.hidden || !video.getClientRects().length) return;
+    video.muted = true;
+    video.defaultMuted = true;
+    video.autoplay = true;
+    video.playsInline = true;
+    video.preload = "auto";
+    video.play().catch(() => {});
+  });
+};
+
+const openTopic = (entry, opener) => {
+  const { feature, project, type, index, label } = entry;
+  topicOpener = opener;
+  topicTitle.textContent = feature.title;
+  topicCategory.textContent = `${project.title.toUpperCase()} / ${label.toUpperCase()} / ${String(index + 1).padStart(2, "0")}`;
+  const visual = feature.visual || {
+    brief: feature.summary || feature.copy || feature.how || "",
+    ...(type === "troubleshooting" ? { problem: feature.problem, solution: feature.solution, solutionLabel: feature.solutionLabel } : {}),
+    keywords: feature.keywords || feature.emphasis || [],
+  };
+  const implementation = project.graphicsShowcase ? null : getTopicImplementation(project, feature, type, index);
+  const article = document.createElement("article");
+  article.className = "topic-detail";
+  if (feature.unresolved) {
+    const badge = document.createElement("p");
+    badge.className = "rpg-unresolved-badge";
+    badge.textContent = "미해결";
+    article.append(badge);
+  }
+  article.append(makeFeatureKeywords(feature.keywords || feature.emphasis), makeInlineVisualExplanation({ ...feature, visual }, implementation, project));
+  topicContent.replaceChildren(article);
+  topicModal.showModal();
+  playPopupVideos(topicModal);
+  topicModal.scrollTop = 0;
+  topicClose.focus();
+  observeMermaidDiagrams(topicModal);
+};
+
+const closeTopic = () => {
+  topicContent.querySelectorAll("video").forEach((video) => video.pause());
+  topicContent.querySelectorAll(".rpg-image-hover-preview:popover-open").forEach((preview) => preview.hidePopover());
+  if (topicModal.open) topicModal.close();
+};
+topicClose.addEventListener("click", closeTopic);
+topicModal.addEventListener("click", (event) => {
+  if (event.target === topicModal) closeTopic();
+});
+topicModal.addEventListener("cancel", (event) => {
+  event.preventDefault();
+  closeTopic();
+});
+topicModal.addEventListener("close", () => {
+  topicContent.querySelectorAll("video").forEach((video) => video.pause());
+  topicContent.replaceChildren();
+  if (modal.open && topicOpener?.isConnected) topicOpener.focus({ preventScroll: true });
+  topicOpener = null;
+});
+
+const buildPopupProjectDetail = (project) => {
+  topicEntries.clear();
+  modalFields.outline.classList.add("is-topic-outline");
+  [modalFields.outline, modalFields.principles, modalFields.features, modalFields.others, modalFields.troubleshooting].forEach((list) => list.replaceChildren());
+  [modalFields.featuresSection, modalFields.othersSection, modalFields.troubleshootingSection].forEach((section) => { section.hidden = true; });
+  const principles = project.principles || [];
+  const hasReflection = Boolean(project.reflectionTitle || project.reflection);
+  modalFields.principlesSection.hidden = principles.length === 0;
+  modalFields.reflectionSection.hidden = !hasReflection;
+  modalFields.reflectionTitle.textContent = project.reflectionTitle || "";
+  modalFields.reflectionCopy.textContent = project.reflection || "";
+  let groups = [
+    ["Core Features", "coreFeatures", project.coreFeatures || []],
+    ["Other Functions", "otherFeatures", project.otherFeatures || []],
+    ["Troubleshooting", "troubleshooting", project.troubleshooting || []],
+  ];
+  if (project.graphicsShowcase) {
+    groups = [
+      ["Core Features", "coreFeatures", project.graphicsShowcase.features.map((item) => ({ ...item, summary: item.copy, comparisonMedia: item }))],
+      ["Troubleshooting", "troubleshooting", project.graphicsShowcase.cases.map((item) => ({
+        ...item.original, title: item.title, summary: item.overviewSummary, problem: item.problemCopy, solution: item.resolutionCopy,
+        solutionLabel: item.unresolved ? "시도와 남은 과제" : "해결 방법", unresolved: item.unresolved,
+        visual: { src: item.explanationImage, alt: `${item.title} 비교 개념도`, problem: item.problemCopy, solution: item.resolutionCopy, solutionLabel: item.unresolved ? "시도와 남은 과제" : "해결 방법", keywords: item.original.emphasis },
+        comparisonMedia: !item.hideComparison && !item.explanationImage ? item : null,
+      }))],
+    ];
+  }
+  const hasTopics = groups.some(([, , items]) => items.length);
+  modalFields.detail.hidden = !(hasTopics || principles.length || hasReflection);
+  overviewJumpButton.hidden = modalFields.detail.hidden;
+  let sectionNumber = 3;
+  const addSectionLink = (label, target, description = "") => {
+    const row = document.createElement("li");
+    const number = document.createElement("span");
+    number.textContent = String(sectionNumber++).padStart(2, "0");
+    row.append(makeOutlineButton(label, target, description));
+    modalFields.outline.append(row);
+    return number.textContent;
+  };
+  if (principles.length) {
+    modalFields.principlesIndex.textContent = addSectionLink("Design Principles", "modal-principles");
+    principles.forEach(([label, copy]) => {
+      const row = document.createElement("li");
+      const title = document.createElement("strong");
+      const description = document.createElement("p");
+      title.textContent = label;
+      description.textContent = copy;
+      row.append(title, description);
+      modalFields.principles.append(row);
+    });
+  }
+  groups.forEach(([label, type, items]) => {
+    if (!items.length) return;
+    const row = document.createElement("li");
+    const title = document.createElement(type === "otherFeatures" ? "button" : "span");
+    const list = document.createElement("ol");
+    sectionNumber += 1;
+    title.className = "outline-title topic-group-title";
+    title.textContent = label;
+    if (type === "otherFeatures") {
+      title.type = "button";
+      title.classList.add("outline-toggle");
+      list.id = "modal-topic-other-list";
+      list.hidden = true;
+      title.dataset.outlineToggle = list.id;
+      title.setAttribute("aria-expanded", "false");
+      title.setAttribute("aria-controls", list.id);
+      const icon = document.createElement("span");
+      icon.className = "outline-toggle-icon";
+      icon.setAttribute("aria-hidden", "true");
+      title.append(icon);
+    }
+    items.forEach((feature, index) => {
+      const key = `${type}-${index}`;
+      topicEntries.set(key, { project, feature, type, index, label });
+      const item = document.createElement("li");
+      const problemTitles = [
+        "싱글톤 초기화 시점과 타입별 관리가 맞지 않는 문제",
+        "수신·씬 준비 시점 차이와 이전 월드 상태가 남는 문제",
+        "몬스터 중복 생성과 지형 높이 불일치",
+        "공격·피격 애니메이션의 전이와 클립 관리 중복",
+        "미니맵 좌표 불일치와 초기 맵 표시 누락",
+      ];
+      const overviewTitle = type === "troubleshooting" && project === everwindProject ? problemTitles[index] : feature.title;
+      const overviewCopy = type === "troubleshooting"
+        ? feature.visual?.solution || feature.solution || feature.summary || ""
+        : feature.summary || feature.copy || "";
+      const trigger = makeOutlineButton(overviewTitle, "", overviewCopy, feature.keywords || feature.emphasis);
+      delete trigger.dataset.modalTarget;
+      trigger.dataset.topic = key;
+      trigger.setAttribute("aria-haspopup", "dialog");
+      trigger.setAttribute("aria-controls", "topic-modal");
+      item.append(trigger);
+      list.append(item);
+    });
+    row.append(title, list);
+    modalFields.outline.append(row);
+  });
+};
+
 const buildProjectDetail = (project) => {
+  if (project !== projects["project-everwind-ai"]) {
+    buildPopupProjectDetail(project);
+    return;
+  }
+  modalFields.outline.classList.remove("is-topic-outline");
   const principles = project.principles || [];
   const coreFeatures = project.coreFeatures || [];
   const otherFeatures = project.otherFeatures || [];
@@ -5087,19 +5288,6 @@ const buildProjectDetail = (project) => {
     troubleshootingOutline.append(nestedList);
     modalFields.outline.append(troubleshootingOutline);
     sectionIndex += 1;
-  }
-
-  if (hasReflection) {
-    const index = String(sectionIndex).padStart(2, "0");
-    const reflectionOutline = document.createElement("li");
-    const reflectionNumber = document.createElement("span");
-    reflectionNumber.textContent = index;
-    modalFields.reflectionIndex.textContent = index;
-    reflectionOutline.append(
-      reflectionNumber,
-      makeOutlineButton("Reflection", "modal-reflection", project.reflectionTitle || "개발 후 느낀 점"),
-    );
-    modalFields.outline.append(reflectionOutline);
   }
 
   principles.forEach(([title, copy]) => {
@@ -5291,11 +5479,10 @@ const openProject = (projectId) => {
 
   modal.classList.toggle("is-collection", isCollection);
   modal.classList.toggle("is-everwind-revised", projectId === "project-everwind-ai");
-  modal.classList.toggle("is-graphics-showcase", Boolean(project.graphicsShowcase));
+  modal.classList.remove("is-graphics-showcase");
   const toolbar = modal.querySelector(".modal-toolbar");
   const shell = modal.querySelector(".modal-shell");
-  if (project.graphicsShowcase) modal.prepend(toolbar);
-  else shell.prepend(toolbar);
+  shell.prepend(toolbar);
   shell.scrollTop = 0;
   modal.classList.toggle("has-inline-visuals", Boolean(project.inlineVisuals));
   modal.classList.toggle("has-design-document", hasDesignPage);
@@ -5337,6 +5524,13 @@ const openProject = (projectId) => {
   modalFields.architectureSummary.hidden = !architectureOverview;
   modalFields.architectureFlow.replaceChildren();
   modalFields.architectureDiagram.replaceChildren();
+  const architectureCollapse = modal.querySelector("#modal-architecture-collapse");
+  const isRevised = projectId === "project-everwind-ai";
+  modalFields.galleryIndex.hidden = !isRevised;
+  modalFields.overviewIndex.hidden = !isRevised;
+  architectureCollapse.open = isRevised;
+  architectureCollapse.classList.toggle("is-unfolded", isRevised);
+  architectureCollapse.querySelector("summary").hidden = isRevised;
   if (architectureOverview) {
     modalFields.architectureTitle.textContent = architectureOverview.title || "전체 시스템 흐름";
     modalFields.architectureFlow.hidden = !architectureOverview.flow?.length;
@@ -5358,7 +5552,7 @@ const openProject = (projectId) => {
   buildProjectDetail(project);
 
   modal.showModal();
-  modal.querySelectorAll(".rpg-autoplay-video").forEach((video) => video.play().catch(() => {}));
+  playPopupVideos(modal);
   modal.scrollTop = 0;
   document.body.classList.add("modal-open");
   if (architectureOverview?.diagram || project.inlineVisuals) observeMermaidDiagrams(modal);
@@ -5395,6 +5589,12 @@ modalFields.others.addEventListener("click", (event) => {
 });
 
 modalFields.outline.addEventListener("click", (event) => {
+  const topicTrigger = event.target.closest("[data-topic]");
+  if (topicTrigger) {
+    const entry = topicEntries.get(topicTrigger.dataset.topic);
+    if (entry) openTopic(entry, topicTrigger);
+    return;
+  }
   const toggle = event.target.closest("[data-outline-toggle]");
   if (toggle) {
     const list = modal.querySelector(`#${toggle.dataset.outlineToggle}`);
@@ -5640,7 +5840,7 @@ modalFields.otherProjects.addEventListener("click", (event) => {
   featureMediaGrid.hidden = false;
   videoModalTitle.textContent = `${project.title} 구현 기능`;
   videoModal.showModal();
-  featureMediaGrid.querySelectorAll("video").forEach((video) => video.play().catch(() => {}));
+  playPopupVideos(videoModal);
   videoModalClose.focus();
 });
 
@@ -5681,13 +5881,14 @@ const handleResultMediaClick = (event) => {
     featureVideo.src = trigger.dataset.mediaSrc;
   }
   videoModal.showModal();
-  if (mediaType === "video") featureVideo.play().catch(() => {});
+  if (mediaType === "video") playPopupVideos(videoModal);
   videoModalClose.focus();
 };
 modalFields.features.addEventListener("click", handleResultMediaClick);
 modalFields.troubleshooting.addEventListener("click", handleResultMediaClick);
 modalFields.others.addEventListener("click", handleResultMediaClick);
 technicalDocumentList.addEventListener("click", handleResultMediaClick);
+topicContent.addEventListener("click", handleResultMediaClick);
 
 videoModalClose.addEventListener("click", closeFeatureMedia);
 videoModal.addEventListener("click", (event) => {
@@ -5707,6 +5908,7 @@ modal.addEventListener("click", (event) => {
   if (event.target === modal) modal.close();
 });
 modal.addEventListener("close", () => {
+  closeTopic();
   modal.querySelectorAll(".rpg-image-hover-preview:popover-open").forEach((preview) => preview.hidePopover());
   modal.querySelectorAll(".lsp-inline-result video, .rpg-autoplay-video").forEach((video) => video.pause());
   closeDesignDocument();
