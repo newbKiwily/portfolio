@@ -25,12 +25,13 @@
     },
     {
       "id": "iocp",
-      "path": "assets/everwind/explainers/compact/core-02-iocp.png",
-      "prompt": "Panel labels exactly \"수신 누적\" → \"패킷 분리\" → \"순차 송신\". Panel 1: small blonde heroine client sends fragmented colored square packet chunks into a mint buffer tray. Panel 2: server box groups chunks by a header into whole outlined packets. Panel 3: amber queue with three sealed packet tiles exiting one by one toward another heroine client. A subtle small loop chain around a server session box illustrates retained lifetime, without extra words. Factual basis: Session recvBuffer_ header Length framing, shared_ptr in IOContext, sendQueue_ with sending_ serialized sends. No claim about partial-send retry.",
+      "path": "assets/everwind/explainers/compact/core-02-session-memory.png",
+      "prompt": "Use case: infographic-diagram. Create ONE compact TECHNICAL C++ memory ownership infographic for the EverWind IOCP session implementation, landscape 1536x1024. Reference image is the approved palette/style reference ONLY. User explicitly overrides characters: ABSOLUTELY NO CHARACTERS, PEOPLE, CREATURES, GAME SCENERY, grass, swords, mascots or portraits. Use precise crisp technical boxes, labeled arrows, memory cells. Warm offwhite #fbfaf5 background, mint/amber panels, navy legible typography, small pixel-style edge details. Minimal 3 panels in one horizontal row. No huge overall heading, no footer or explanatory paragraph. Readable when displayed at 500px width.\n\nPanel 1 heading \"공유 소유\". Two separate technical owner boxes \"SessionManager\" and \"IOContext\" each have a solid arrow labeled \"shared_ptr<Session>\" pointing to the SAME central box \"Session\". Clearly show both owners keeping one object alive. No copy of Session per owner.\nPanel 2 heading \"비소유 참조\". Box \"MapData\" connected via dashed arrow labeled \"weak_ptr<Session>\" to box \"Session\". A small secondary arrow labeled \"lock()\" leads to a small \"shared_ptr\" handle as temporary access only when alive. Distinguish dashed non-owning from solid owning lines. Minimal text.\nPanel 3 heading \"자동 해제 · RAII\". Solid ownership links are detached, a session box becomes empty outlined cells. Show clear flow labels exactly \"마지막 shared_ptr 해제\" then \"Session 소멸자\" then \"세션 메모리 해제\". Small green check. This means Session object lifetime, NOT the shared control block, weak_ptr can outlive object. Do not depict garbage collection. No claim all IOContext memory is automatically released: actual IOContext is manually deleted; its shared owner releases session reference when context ends. Do not add unique_ptr to actual owner boxes because the main session implementation uses shared_ptr and weak_ptr. No packet framing, receive accumulation, send queue, network throughput or optimization metrics.\n\nMaintain balanced compact box hierarchy, generous internal text spacing but tight outer margins, 3 panels all one row, few large arrows. All C++ identifiers must be spelled precisely.",
       "evidence": [
         "Everwind/EverWindServer/LoginServer/Network/Session.cpp",
         "Everwind/EverWindServer/LoginServer/Network/Session.h"
-      ]
+      ],
+      "styleOverride": "Use this self-contained technical prompt instead of the general character-based stylePrompt. No characters; illustrate actual shared_ptr/weak_ptr session ownership."
     },
     {
       "id": "multiplayer",
@@ -153,6 +154,27 @@
       "evidence": [
         "Everwind/Assets/Scripts/UI/MapData.cs",
         "Everwind/Assets/Scripts/UI/DisplayUI/DisplayUIManager.cs"
+      ]
+    },
+    {
+      "id": "quest-tutorial-ui",
+      "path": "assets/everwind/explainers/compact/other-quest-tutorial-ui.png",
+      "prompt": "Use case infographic-diagram. Generate one compact landscape 1536x1024 EverWind CLIENT quest/tutorial/UI integration explainer. Reference 1 only for crisp pixel-art objects, warm off-white background #fbfaf5, navy typography, mint/amber rounded panels. Reference 2 for actual EverWind blonde female ponytail sword adventurer with green hair accessory, dark charcoal armor, red tall boots. NOT the reference 1 brown boy, wizard or archer. Use only black spiders and grey sword skeletons as monsters. Exactly THREE large panels in one horizontal row. Tight outer margins, no overall title, no footer or paragraphs. Core information only, legible at500px.\n\nPanel 1 label \"행동 이벤트\": blonde sword heroine completes an action against grey skeleton, with small herb and sword icons representing gathering and crafting, an envelope points toward panel2. Tiny label \"PlayEvents\" allowed.\nPanel 2 label \"퀘스트·튜토리얼\": incoming envelope branches to two separate cards: quest scroll checklist and tutorial current-step strip. Small labels \"QuestManager\" and \"TutorialGuide\" permitted, no invented counts or rewards. Event means progress update, not a server simulation.\nPanel 3 label \"UI 표시·입력\": quest list window with a progress check, tutorial message box, and a small grey death/revive window with skull symbol. Small mouse cursor selects UI, adjacent camera icon has pause bars to indicate UI/gameplay input separation; this is popup gating, not pausing the entire game. Quest progress update leads via short arrow \"UIEvents\" to quest list. The death window is a SEPARATE small UI-event path icon, NEVER imply quest completion causes death or revive. No server, database, packet framing, ownership.\nVerified logic: PlayEvents emits kill/gather/craft events; QuestManager and current tutorial step consume relevant events. QuestManager emits UIEvents.EvQuestProgressChanged; QuestUI listens and refreshes list. PopUpUIManager toggles popup state and death UI from UIEvents; InputManager/CameraMoving distinguish popup and quest UI input. Keep arrows clear and text minimal. No full source code, no title banner, no filler decoration.",
+      "corrections": [
+        "Replace invented EvShowDeath label with UIEvents; replace camera caption with 카메라 조작.",
+        "Edit ONLY the green event-flow arrows in this existing EverWind quest/tutorial/UI infographic. Preserve all panels, typography, icons, characters, text and colors exactly. At bottom left, the PlayEvents box sends an envelope/message toward the right, but its outgoing arrow currently stops at the edge of the first panel. EXTEND this exact outgoing green arrow into a continuous, tidy orthogonal green connector: travel right across the gap into the left inner margin of the middle amber panel, then route upward along that margin, joining the existing green branch that feeds the QuestManager card (upper) and TutorialGuide card (lower). Use rounded 90-degree bends consistent with the current arrows. The extended bottom path must visibly connect to BOTH quest and tutorial consumers through ONE shared branching trunk. Make the direction unmistakable with arrowheads at the two consumer ends. Avoid drawing over any text, the PlayEvents envelope, the card contents, or the character. Remove or reroute any short disconnected green stub/upper duplicate envelope branch ONLY if necessary to make one clean event-flow path. Do not introduce a second envelope halfway up the new trunk. Keep the bottom-left PlayEvents -> envelope sequence and make its arrow naturally continue to the center panel. Everything on the right UI panel is unchanged. No new text or claims."
+      ],
+      "replaces": [
+        "popup",
+        "events"
+      ],
+      "evidence": [
+        "Everwind/Assets/Scripts/PlayEvents.cs",
+        "Everwind/Assets/Scripts/Quest/QuestManager.cs",
+        "Everwind/Assets/Scripts/Tutorial/TutorialGuide.cs",
+        "Everwind/Assets/Scripts/UI/QuestUI/QuestUI.cs",
+        "Everwind/Assets/Scripts/UI/PopUpUIManager.cs",
+        "Everwind/Assets/Scripts/UI/UIEvents.cs"
       ]
     }
   ]

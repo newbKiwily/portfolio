@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-11",
+  "generator": "Built-in image_gen.imagegen",
+  "template": "artifact-template-pixel-portfolio-explainers",
+  "repository": "https://github.com/dlwjdeo/GEP",
+  "referenceCommit": "a9f5986",
+  "referenceImages": [
+    "assets/gep/explainers/craft.png",
+    "GEP/Assets/SD Unity-Chan Haon Custom/Texture/_Catalog/Catalog Card 01.png",
+    "assets/gep/gep-gameplay.png"
+  ],
+  "stylePrompt": "Use case infographic-diagram. Create ONE compact landscape 1536x1024 Little Survival Planet programmer-portfolio illustration. Reference1 controls ONLY crisp pixel-art rendering, off-white #fbfaf5 background, navy lettering, mint and pale amber panels. Reference2 controls character identity: ONLY LEFTMOST original SD Unity-chan costume, huge yellow/orange rabbit-ear bow, black headband, long golden-orange hair, big green eyes, brown/orange zip-front top with bright aqua/teal short sleeves, orange/brown striped stockings, small brown shoes. Adapt her faithfully to pixel art. Do NOT use the white/navy school-uniform variants. Do NOT use the brown-haired scarf adventurer, wizard or archer from reference1, nor EverWind's armored red-boot sword girl. Reference3 controls game world: small round tan/brown barren planet island against bright cyan void, cute silver rocket with red nose/fins and dark porthole, small stone-ring blue pond, campfire, sapling trees, wood logs, tufts of grass and grey iron ore rocks. NOT lush fantasy forest, monsters, knights, medieval village or space combat. Keep island/rocket cues minimal and relevant, not repetitive decoration. Exactly THREE large panels in ONE horizontal row. Tight margins, few BIG pixel objects and readable arrows. No overall title, NO footer captions or explanatory paragraphs, no tiny text, no giant ornamental UI. Figure displayed beside result video at about500px wide. Primary labels are short Korean. Only verified actual rules described below; no invented behavior, performance claims or automatic guarantees. ",
+  "assets": [
+    {
+      "key": "craft",
+      "path": "assets/gep/explainers/unitychan/craft.png",
+      "prompt": "Three panels, labels exactly \"낚시 해금\", \"벌목 시간 ×0.6\", \"양동이 생성\". Panel1 mint: wood LOG plus green GRASS tuft -> unlocked pond fishing icon with Unity-chan beside small pond, lock opens. This unlocks fishing ability, NOT creation of a physical fishing rod object. Panel2 amber: wood LOG plus GREY IRON ORE rock -> axe icon, Unity-chan chops a small stylized tree with a stopwatch; only stated number ×0.6. Panel3 mint: TWO separate GREY IRON ORE rocks -> EMPTY METAL BUCKET placed on ground beside Unity-chan. Maintain same material identities across panels. The actual game uses ore rocks rather than polished ingots. Do not show a sword recipe or other resources. The recipe-order algorithm belongs in a different image, omit it here.",
+      "evidence": [
+        "Assets/00_Script/02_Interact/CraftManager.cs"
+      ]
+    },
+    {
+      "key": "spawn",
+      "path": "assets/gep/explainers/unitychan/spawn.png",
+      "prompt": "Three panels, labels \"후보 생성\", \"지면·겹침 검사\", \"가중 선택\". Panel1 mint: top-down small tan planet, silver/red rocket near center, several candidate dots inside a circular candidate region. Panel2 amber: DOWNWARD ray onto tan land accepted green, a point outside the land and a point overlapping grey ore rejected with red X; tiny exact API labels \"Raycast\" and \"CheckSphere\" allowed. Panel3 mint: grey ore/grass resource selected among valid candidate dots, dots farther from the rocket get visually stronger weighting than near dots, Unity-chan stands at a selected resource. Small branch label \"후보 없음 → 생성 취소\" clearly outside the successful selection arrow. This is WEIGHTED random selection, not farthest-point deterministic selection, not equal distribution, not guaranteed resource replenishment. No automatic retry loop. Accurate SpawnManager: sample inside bounds XZ incircle, hit must be designated groundCollider, CheckSphere rejects overlaps, Item.GetSpawnWeight and weighted lottery, no candidates return null.",
+      "evidence": [
+        "Assets/00_Script/00_Common/SpawnManager.cs",
+        "Assets/00_Script/02_Interact/Iron.cs",
+        "Assets/00_Script/02_Interact/Plant.cs"
+      ]
+    },
+    {
+      "key": "playtest",
+      "path": "assets/gep/explainers/unitychan/playtest.png",
+      "prompt": "Three panels, labels \"상황별 안내\", \"제작 효과\", \"연료 선택\". Panel1 mint: Unity-chan points at small tree, target ring and minimal speech bubble shows exact \"Logging\" representing refreshed contextual action guidance, no new tutorials invented. Panel2 amber: Unity-chan chopping small tree, simple stopwatch comparison text exactly \"7초 → 4.2초\" with small axe crafting icon and label \"도끼 제작 1회\". These are code values, NOT player-test improvement rate. Panel3 mint: both wood log and green grass tuft have arrows feeding one campfire, rocket in small background suggests survival resource use. No measured satisfaction or completion-rate metrics. Keep graphics concise and code-grounded; there is no claim these changes resolved all balance or repetition issues.",
+      "evidence": [
+        "Assets/00_Script/01_Player/Player.cs",
+        "Assets/00_Script/02_Interact/CraftManager.cs",
+        "Assets/00_Script/02_Interact/Comparer.cs"
+      ]
+    },
+    {
+      "key": "target-filter",
+      "path": "assets/gep/explainers/unitychan/target-filter.png",
+      "prompt": "Three panels, labels \"잘못된 대상\", \"자기 아이템 제외\", \"외부 대상 판정\". Unity-chan holding GREY IRON ORE object A, another GREY IRON ORE object B lies on tan ground in front. Panel1 mint: directional candidate fan incorrectly circles held ore A with red X. Panel2 amber: same held ore A and Unity-chan's child-object region excluded with dashed barred ring; ground ore B remains a green candidate. Panel3 mint: two SMALL gates \"탐색\" then \"Comparer\" lead to the outside ground ore B as valid; use small exact text \"A ≠ B\" to emphasize OBJECT IDENTITY. Small empty bucket result icon is allowed for two distinct iron ores. Do NOT reject every item of same type: two different iron objects may craft a bucket. Not a sensor rewrite or broadphase optimization. Actual Player filters currentItemObject and target.IsChildOf(transform), Comparer checks target object identity again.",
+      "evidence": [
+        "Assets/00_Script/01_Player/Player.cs",
+        "Assets/00_Script/02_Interact/Comparer.cs"
+      ]
+    },
+    {
+      "key": "recipe-order",
+      "path": "assets/gep/explainers/unitychan/recipe-order.png",
+      "prompt": "Three panels, labels \"순서가 달라도\", \"같은 조합 조회\", \"레시피는 한 번\". Panel1 mint: Unity-chan with wood LOG + grey IRON ORE in upper row, iron ORE + wood LOG in lower row. Both arrows converge to panel2 amber: one recipe book with two readable small technical tags \"대칭 Equals\" and \"XOR 해시\". Then arrow to panel3 mint: ONE recipe card showing wood log + grey ore -> axe effect icon; Unity-chan chops small tree to represent axe ability unlock. Do not show multiple duplicate recipe entries, don't claim XOR prevents every collision (Equals resolves equality). Distinct object identity versus item-type recipe matching must not be confused. Keep only these two recipe-order inputs, omit extra miniature recipes.",
+      "evidence": [
+        "Assets/00_Script/02_Interact/CraftManager.cs"
+      ]
+    },
+    {
+      "key": "bucket-sync",
+      "path": "assets/gep/explainers/unitychan/bucket-sync.png",
+      "prompt": "Three panels, labels \"물 채우기·사용\", \"상태·표현 갱신\", \"아이콘 동기화\". Panel1 mint: Unity-chan at small stone-ring blue pond fills metal bucket; smaller adjacent sapling receiving water and bucket becoming empty shows use. Tiny label \"Pond / Tree\" allowed. Two arrows MUST start from this INTERACTION CALL SITE: (a) upper arrow goes to panel2 amber \"Fill / Empty\", showing EMPTY vs FULL BLUE WATER bucket, underlying state small \"isFilled\" with matching world bucket material and sprite; (b) separate lower connector starts at \"Pond / Tree\", runs beneath panel2 without crossing text, label \"OnInventoryChanged\", continues to panel3 mint inventory slot icon matching bucket full/empty state. Panel3 shows paired world bucket and inventory slot both full (or both empty), green check; Unity-chan nearby. Critical: event is invoked by Pond/Tree AFTER calling Bucket.Fill/Empty, not emitted automatically by Bucket. Do NOT draw event arrow originating at Bucket methods. No multiplayer or server involved. Only short labels/API words provided, no footer paragraphs.",
+      "evidence": [
+        "Assets/00_Script/02_Interact/Bucket.cs",
+        "Assets/00_Script/02_Interact/Pond.cs",
+        "Assets/00_Script/02_Interact/Tree.cs",
+        "Assets/00_Script/99_UI/InventoryUI.cs"
+      ]
+    }
+  ]
+}

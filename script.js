@@ -235,7 +235,7 @@ const projects = {
       },
       {
         title: "상태 머신 기반 전투 흐름",
-        summary: "행동별 진입·갱신·종료를 상태 클래스로 나누고 타격 시점을 애니메이션과 연결합니다.",
+        summary: "상태 패턴을 활용하여 행동별 진입·갱신·종료를 상태 클래스로 나누고 타격 시점을 애니메이션과 연결합니다.",
         emphasis: ["진입·갱신·종료", "현재 상태 교체", "애니메이션의 유효 프레임"],
         why: "이동·추적·공격·피격·사망을 하나의 갱신 흐름에서 처리하면 여러 조건이 동시에 참이 되면서 행동이 충돌할 수 있습니다. 특히 공격 가능 여부와 애니메이션 재생 시점이 섞이면 화면의 동작과 실제 판정이 어긋나고, 어떤 조건에서 잘못 전환됐는지 추적하기 어려워집니다.",
         how: "각 행동을 진입·갱신·종료 단계가 있는 상태로 분리했습니다. 상태 관리자는 이전 상태 종료 → 현재 상태 교체 → 새 상태 진입을 담당하며, 전환 조건은 개별 상태와 전투 로직에서 판단합니다. 실제 타격 판정은 애니메이션의 유효 프레임과 연결했습니다.",
@@ -279,10 +279,10 @@ const projects = {
       },
       {
         title: "IOCP 비동기 세션과 패킷 수명주기",
-        summary: "누적 수신 버퍼·세션 소유권·직렬 송신 큐를 구현한 IOCP 서버 프로토타입입니다.",
-        emphasis: ["소유권", "누적 버퍼", "헤더와 길이", "송신 큐"],
-        why: "비동기 I/O가 완료되기 전에 세션이나 버퍼가 해제되면 완료 통지에서 이미 사라진 메모리에 접근하게 됩니다. TCP는 연속된 바이트 스트림이므로 하나의 패킷이 나뉘거나 여러 패킷이 합쳐져 도착할 수 있어, 수신 횟수와 메시지 개수를 동일하게 볼 수 없습니다.",
-        how: "세션·비동기 작업의 소유권을 구분하고 IOContext가 세션을 참조하도록 구성했습니다. 수신 바이트는 누적 버퍼의 헤더와 길이로 패킷을 분리하며, 송신 큐에서 한 건씩 전송합니다.",
+        summary: "C++ 스마트 포인터로 세션 소유권과 참조를 구분하여 메모리를 자동 관리합니다.",
+        emphasis: ["C++ 스마트 포인터", "세션 소유권", "메모리", "자동 관리"],
+        why: "비동기 I/O가 완료되기 전에 세션이나 버퍼가 해제되면 완료 통지에서 이미 사라진 메모리에 접근하게 됩니다.",
+        how: "세션·비동기 작업의 소유권을 구분하고 IOContext가 세션을 참조하도록 구성했습니다.",
       },
       {
         title: "재접속 가능한 게임 상태 영속화",
@@ -654,7 +654,7 @@ const everwindDesignDocument = {
   coreFeatures: [
     {
       title: "데이터 중심 RPG 콘텐츠 확장",
-      intent: "새 콘텐츠를 추가하는 작업이 기존 시스템을 수정하는 작업으로 번지지 않게 한다.",
+      intent: "새 콘텐츠를 추가하는 작업이 기존 시스템을 수정하는 작업으로 번지지 않게 하고, 향후 코드 수정 및 컨텐츠 추가를 용이하게 만들어야 한다.",
       keywords: ["정의/상태 분리", "종류별 계약", "다형성", "데이터 에셋"],
       problem: "스킬·아이템·퀘스트의 정의와 플레이 중 상태가 섞이면 유형별 예외가 관리자에 누적되고, 콘텐츠 하나를 추가할 때 실행 로직·UI·저장 구조를 함께 건드리게 됩니다.",
       decisions: [
@@ -688,7 +688,7 @@ const everwindDesignDocument = {
     },
     {
       title: "상태 머신 기반 전투 흐름",
-      intent: "행동별 갱신과 정리를 상태 클래스에 나누고, 현재 상태 교체 경로를 모은다.",
+      intent: "상태 패턴을 활용하여 행동별 갱신과 정리를 상태 클래스에 나누고, 현재 상태 교체 경로를 모은다.",
       keywords: ["진입/갱신/종료", "현재 상태 교체", "분산된 전이 조건", "Animation Event"],
       problem: "이동·추적·공격·피격·사망을 한 갱신 흐름에서 처리하면 여러 조건이 동시에 참이 되고, 애니메이션과 실제 판정 시점도 쉽게 어긋납니다.",
       decisions: [
@@ -806,37 +806,33 @@ const everwindDesignDocument = {
     },
     {
       title: "IOCP 비동기 세션과 패킷 수명주기",
-      intent: "완료 통지에 필요한 세션·컨텍스트 소유권과 TCP 패킷 경계를 명시한다.",
-      keywords: ["shared_ptr", "weak_ptr", "OVERLAPPED", "패킷 프레이밍", "송신 큐", "종료 경합"],
-      problem: "비동기 요청은 함수 반환 뒤에도 세션과 버퍼를 참조합니다. TCP 스트림은 패킷이 분할·병합될 수 있고 연결 종료와 완료 통지가 경쟁할 수도 있습니다.",
+      intent: "IOCP 비동기 세션 구현을 하면서 로우 포인터로 객체 수명을 관리하기 버거워졌다고 판단하여 RAII, 스마트 포인터를 도입해 메모리 관리를 자동화 해야한다.",
+      keywords: ["C++ 스마트 포인터", "RAII", "세션 소유권", "비소유 참조", "메모리 자동 관리"],
+      problem: "비동기 요청은 함수 반환 뒤에도 세션을 참조합니다. 연결 종료와 완료 통지가 경쟁하므로 필요한 작업이 끝날 때까지 세션의 수명을 유지해야 합니다.",
       decisions: [
         ["세션 소유", "Session은 enable_shared_from_this를 사용하고 SessionManager가 접속 중인 세션을 shared_ptr로 보관합니다. 패킷 처리와 맵 이동처럼 세션이 필요한 작업은 이 공유 참조를 전달받습니다."],
         ["비동기 작업 수명", "Recv·Send를 등록할 때 생성한 IOContext가 세션의 shared_ptr owner를 보관합니다. 완료 통지에서는 owner를 꺼내 처리하므로 비동기 작업이 끝날 때까지 해당 세션의 수명이 유지됩니다."],
         ["맵 소속 참조", "MapData는 세션을 weak_ptr로만 보관해 맵 소속이 세션의 소유권을 연장하지 않게 했습니다. 브로드캐스트 시 lock으로 유효한 세션만 shared_ptr로 승격하고, 만료된 참조는 목록에서 제거합니다."],
         ["월드 객체 소유", "MapData는 생성된 몬스터를 shared_ptr로 소유하고 외부 조회에는 weak_ptr를 반환해, 조회 측이 월드 객체의 수명을 불필요하게 연장하지 않도록 구분했습니다."],
-        ["수신 경계", "누적 버퍼에서 헤더 길이를 검증하고 완전한 패킷만 핸들러로 전달합니다."],
-        ["송신 직렬화", "세션별 송신 큐가 버퍼 순서를 보존하고 한 번에 하나의 비동기 송신만 유지합니다."],
+        ["메모리 자동 관리", "세션을 소유하는 마지막 shared_ptr가 해제되면 Session의 소멸자가 호출됩니다. RAII와 공유 소유권을 통해 세션 메모리의 수동 해제 부담을 줄였습니다."],
       ],
-      result: "수신 횟수와 메시지 개수를 분리해 처리하고, 세션·IOContext·버퍼의 수명을 완료 통지 흐름에 맞춰 관리했습니다.",
-      tradeoff: "현재 OnSendCompleted는 실제 전송 바이트 수를 반영하지 않아 부분 송신의 잔여 데이터가 누락될 수 있습니다. 전송량 기준 재송신과 스레드 시작 전 의존성 설정, 리슨 소켓 종료 후 accept 스레드 join 순서를 보강해야 합니다. 이후 종료 경합·부분 송신·다중 접속의 부하·통합 테스트로 세션과 버퍼의 수명 경로를 검증하는 것이 개선 방향입니다.",
+      result: "스마트 포인터로 세션의 소유권과 비소유 참조를 구분하고, 비동기 작업이 끝날 때까지 세션을 유지하며 마지막 공유 소유권 해제 시 메모리가 자동으로 정리되도록 했습니다.",
+      tradeoff: "실제 대규모 접속 프로파일링을 하지 못해 병목 지점을 찾지 못하여 최적화 및 코드 개선에 제한점이 있었습니다.",
       diagram: {
         title: "IOCP 세션 수명 UML",
         groups: [
           { title: "Server", nodes: ["IOCPServer", "SessionManager", "PacketMethod"] },
           { title: "Connection", nodes: ["Session", "IOContext"] },
           { title: "World Reference", nodes: ["MapData", "Enemy"] },
-          { title: "Protocol", nodes: ["PacketHeader"] },
         ],
         relations: [
           ["IOCPServer", "aggregation", "SessionManager", "접속 등록"],
           ["SessionManager", "aggregation", "Session", "shared_ptr로 접속 수명 소유"],
-          ["Session", "dependency", "IOContext", "큐 데이터로 비동기 작업 생성"],
+          ["Session", "dependency", "IOContext", "공유 세션 참조로 비동기 작업 생성"],
           ["IOContext", "aggregation", "Session", "shared_ptr owner로 완료까지 유지"],
           ["MapData", "dependency", "Session", "weak_ptr를 lock해 유효 세션만 사용"],
           ["MapData", "aggregation", "Enemy", "shared_ptr로 월드 개체 소유"],
           ["PacketMethod", "dependency", "Enemy", "weak_ptr 조회 후 lock"],
-          ["Session", "dependency", "PacketHeader", "누적 vector 길이 검증"],
-          ["Session", "dependency", "IOCPServer", "완전한 패킷"],
           ["IOCPServer", "dependency", "PacketMethod", "요청 라우팅"],
         ],
       },
@@ -2998,7 +2994,7 @@ lspBucketFix.diagram.contributionNote = "개인: 상태별 표현 보완·호출
 
 const lspVisualCore = [
   {
-    key: "craft", alt: "나무·식물은 낚시 해금, 나무·철은 도끼, 철·철은 양동이로 연결되며 재료 순서가 바뀌어도 같은 레시피를 조회하는 개념도",
+    key: "craft", alt: "Unity-chan과 나무·식물의 낚시 해금, 나무·철광석의 벌목 시간 감소, 철광석 두 개의 양동이 생성을 보여주는 개념도",
     brief: "보유 아이템과 대상을 함께 판정해 재료 순서와 무관하게 제작합니다. 낚시 해금·양동이 생성과 도끼의 벌목 시간 40% 단축으로 연결합니다.",
     keywords: ["재료 순서", "낚시 해금", "양동이 생성", "벌목 시간 40% 단축"],
     sources: [lspCommit("29e64b7", "제작 결과 연결")],
@@ -3008,12 +3004,12 @@ const lspVisualCore = [
     brief: "팀원 상태 구조에 잠금을 더해 시간 행동 중 상태 전환과 줍기·버리기를 제한했습니다.",
   },
   {
-    key: "spawn", alt: "후보 생성, 지면·겹침 검사, 로켓 거리 가중치, 유효 후보 선택의 네 단계와 후보가 없으면 생성을 취소하는 흐름",
+    key: "spawn", alt: "작은 행성에서 후보 생성, 지면·겹침 검사, 로켓 거리 기반 가중 선택의 세 단계와 후보가 없으면 생성을 취소하는 흐름",
     brief: "지면·겹침 검증과 거리 가중치로 자원 위치를 선택하며, 유효 후보가 없으면 생성을 취소합니다. 자원별 공급 주기는 팀원과 함께 조정했습니다.",
     keywords: ["지면·겹침 검증", "거리 가중치", "생성을 취소", "공급 주기"],
   },
   {
-    key: "playtest", alt: "행동 안내, 도끼 제작으로 벌목 시간 7초에서 4.2초로 변화, 연료 선택 확장과 정성 피드백을 비교하는 개념도",
+    key: "playtest", alt: "Unity-chan의 상황별 행동 안내, 도끼 제작 1회에 따른 벌목 시간 7초에서 4.2초로의 변화, 나무·식물 연료 선택을 보여주는 개념도",
     brief: "플레이 피드백을 상황별 안내·자기 아이템 제외·제작 효과에 반영했습니다. 도끼 1회 제작 시 벌목 시간은 코드 기준 7초에서 4.2초로 줄어듭니다.",
     keywords: ["상황별 안내", "자기 아이템 제외", "제작 효과", "7초에서 4.2초"],
     sources: [lspCommit("29e64b7", "개인 · 판정 갱신·제작"), lspCommit("7eb871b", "개인 · 대상 제외"), lspCommit("fd8dd82", "팀원 · 공급·해금 UI")],
@@ -3065,6 +3061,9 @@ lspFeedbackImplementation.diagram = {
 const lspRemovedFeatureTitle = "협업 상태 구조의 행동 잠금 확장";
 littleSurvivalProject.coreFeatures = littleSurvivalProject.coreFeatures.filter((feature) => feature.title !== lspRemovedFeatureTitle);
 littleSurvivalDesignDocument.coreFeatures = littleSurvivalDesignDocument.coreFeatures.filter((feature) => feature.title !== lspRemovedFeatureTitle);
+[...littleSurvivalProject.coreFeatures, ...littleSurvivalProject.troubleshooting].forEach((feature) => {
+  feature.visual.src = `assets/gep/explainers/unitychan/${feature.visual.key}.png`;
+});
 // Ownership remains in the color legend; stereotypes describe actual code types only.
 [...littleSurvivalDesignDocument.coreFeatures, ...littleSurvivalDesignDocument.troubleshooting].forEach((feature) => {
   if (!feature.diagram) return;
@@ -3232,9 +3231,9 @@ const everwindCoreVisuals = [
     keywords: ["정의와 실행 상태", "추상 타입", "파생 클래스"],
   },
   {
-    key: "everwind-iocp", file: "compact/core-02-iocp.png",
-    brief: "shared_ptr·weak_ptr로 세션 소유권과 참조를 구분합니다. 누적 버퍼로 패킷을 분리하고 송신 큐에서 한 건씩 전송합니다.",
-    keywords: ["shared_ptr", "weak_ptr", "누적 버퍼", "송신 큐"],
+    key: "everwind-iocp", file: "compact/core-02-session-memory.png",
+    brief: "C++ 스마트 포인터로 세션 소유권과 참조를 구분하여 메모리를 자동 관리합니다.",
+    keywords: ["C++ 스마트 포인터", "세션 소유권", "메모리", "자동 관리"],
   },
   {
     key: "everwind-multiplayer", file: "compact/core-03-map.png",
@@ -3346,7 +3345,7 @@ ewInitDoc.tradeoff = ewBaseDoc.tradeoff;
 
 // Keep map-scoped relay in Core 03 and explain monster authority separately.
 const ewMultiplayer = everwindDesignDocument.coreFeatures[2];
-ewMultiplayer.intent = "세션의 맵 소속을 기준으로 상태 전파 범위를 제한한다.";
+ewMultiplayer.intent = "다른 맵에 있는 플레이어 정보까지 브로드캐스팅하면 불필요한 패킷 송수신이 발생하므로, 브로드캐스팅 범위를 맵 단위로 나누어 송수신 범위를 제한해야 한다.";
 ewMultiplayer.keywords = ["맵 컨텍스트", "MapData", "같은 맵 전파", "입장/이동/퇴장"];
 ewMultiplayer.problem = "다른 맵 사용자에게까지 상태를 보내면 불필요한 트래픽과 객체 관리 비용이 늘어납니다.";
 ewMultiplayer.decisions = [
@@ -3401,7 +3400,7 @@ ewRefillDoc.problem = ewRefill.visual.problem;
 ewRefillDoc.result = ewRefill.visual.solution;
 ewRefillDoc.implementationSections = [ewImplementationSection(ewSpawnDefinition), ewImplementationSection(ewTimerDoc)];
 ewRefillDoc.decisions = ewRefillDoc.decisions.map(([label, copy]) => [label, copy.replace("주기 실행 구조는 Core Feature의 서버 타이머에서 설명합니다.", "주기 실행 구조는 아래 서버 타이머 설명에서 이어집니다.")]);
-ewRefillDoc.tradeoff = [ewRefillDoc.tradeoff, ewTimerDoc.tradeoff, ewSpawnDefinition.tradeoff].join(" ");
+ewRefillDoc.tradeoff = "클라이언트 Raycast에 의존하는 지면 보정에 Ground 레이어·스폰 반경 검증과 탐색 실패 시 재시도 정책을 추가해야 합니다. 몬스터 이동·공격 판정은 서버 권위로 이전하고, 몬스터 스폰을 담당하는 소형 풀을 모듈화해 각 풀의 범위 안에서 몬스터 무리가 자동으로 생성되도록 확장하는 것이 개선 방향입니다.";
 ewRefill.resultMedia = ewTimer.resultMedia;
 
 // Put tutorial event consumption and popup UI mechanics in their own Other Functions.
@@ -3423,8 +3422,8 @@ const ewPopup = ewOtherByTitle("퀘스트 목록·팝업 입력·사망 UI");
 ewPopup.implementationSections = [ewPopupSection];
 
 everwindProject.otherFeatures = everwindProject.otherFeatures.filter((feature) => ![ewMainThread, ewSpawnDefinition, ewTimer].includes(feature));
-everwindProject.troubleshooting = everwindProject.troubleshooting.filter((feature) => ![ewBase, ewOwner].includes(feature));
-everwindDesignDocument.troubleshooting = everwindDesignDocument.troubleshooting.filter((feature) => ![ewBaseDoc, ewOwnerDoc].includes(feature));
+everwindProject.troubleshooting = everwindProject.troubleshooting.filter((feature) => ![ewBase, ewOwner].includes(feature) && feature.title !== "맵 전환 후 미니맵 좌표가 어긋나는 문제");
+everwindDesignDocument.troubleshooting = everwindDesignDocument.troubleshooting.filter((feature) => ![ewBaseDoc, ewOwnerDoc].includes(feature) && feature.title !== "맵 전환 후 미니맵 좌표가 어긋나는 문제");
 
 const everwindOtherVisuals = [
   { file: "compact/other-01-hud.png", keywords: ["UI 이벤트", "재바인딩", "화면에 반영"] },
@@ -3458,6 +3457,55 @@ everwindProject.otherFeatures.forEach((feature, index) => {
         tradeoff: feature.tradeoff,
       };
 });
+
+// Combine progression and its UI in one reading location, preserving existing details.
+ewOwnerDoc.intent = "완전한 서버 권위 구조가 아닌 환경에서 몬스터 상태를 동기화하려면, 몬스터별로 하나의 Owner 플레이어를 정하고 해당 플레이어가 계산한 데이터를 기준으로 다른 클라이언트에서 보간해야 합니다.";
+const ewQuestUiKeywords = ["PlayEvents", "진행 상태", "UIEvents", "퀘스트·튜토리얼", "입력 분리"];
+const ewQuestUiSummary = "처치·채집·제작 이벤트로 퀘스트와 튜토리얼을 진행하고, 진행 상태를 UI에 반영합니다. 퀘스트 목록·팝업·사망 화면의 표시와 UI·카메라 입력을 함께 관리합니다.";
+const ewQuestUi = {
+  ...ewEvents,
+  title: "이벤트 기반 퀘스트·튜토리얼과 UI",
+  domain: "CLIENT",
+  summary: ewQuestUiSummary,
+  keywords: ewQuestUiKeywords,
+  visual: {
+    key: "everwind-quest-tutorial-ui",
+    src: `${everwindVisualRoot}/compact/other-quest-tutorial-ui.png?v=flow2`,
+    alt: "행동 이벤트에서 퀘스트·튜토리얼 진행과 UI 표시·입력 분리로 이어지는 개념도",
+    brief: ewQuestUiSummary,
+    keywords: ewQuestUiKeywords,
+  },
+  inlineImplementation: {
+    intent: "게임플레이 시스템이 발행한 사건을 퀘스트와 튜토리얼이 각자의 조건으로 해석하고, 계산된 진행 상태를 UI에 반영합니다. UI 표시와 입력 처리를 함께 정리해 목록 조작과 카메라 조작이 같은 입력을 중복 소비하지 않도록 합니다.",
+    keywords: ewQuestUiKeywords,
+    decisions: [
+      ...ewEventsDoc.decisions,
+      ["진행 상태와 화면 연결", "QuestManager가 진행 변경을 UIEvents로 알리면 QuestUI가 목록을 갱신합니다. 튜토리얼은 현재 단계가 필요한 사건을 구독하고 단계별 안내를 표시합니다."],
+      ...ewPopup.inlineImplementation.decisions,
+    ],
+    diagram: {
+      title: "행동 이벤트·진행 상태·UI 연결 구조",
+      groups: [
+        { title: "Gameplay", nodes: ["Enemy", "FieldItem", "CraftUI"] },
+        { title: "Events", nodes: ["PlayEvents", "UIEvents"] },
+        { title: "Progression", nodes: ["QuestManager", "TutorialGuide", "CraftStep"] },
+        { title: "UI and Input", nodes: ["QuestUI", "PopUpUIManager", "DeadUI", "CameraMoving", "InputManager"] },
+      ],
+      relations: [
+        ...ewEventsDoc.diagram.relations,
+        ...ewPopup.diagram.relations,
+        ["QuestManager", "event", "UIEvents", "진행 변경 알림"],
+        ["UIEvents", "event", "PopUpUIManager", "사망 UI 열기·닫기"],
+        ["PopUpUIManager", "dependency", "DeadUI", "사망 화면 표시"],
+      ],
+    },
+    implementationSections: [...(ewEventsDoc.implementationSections || []), ...(ewPopup.inlineImplementation.implementationSections || [])]
+      .map(({ tradeoff, ...section }) => section),
+  },
+};
+everwindProject.otherFeatures = everwindProject.otherFeatures
+  .filter((feature) => feature !== ewEvents && feature.title !== "패킷 라우팅과 DB 접근 경계")
+  .map((feature) => feature === ewPopup ? ewQuestUi : feature);
 
 // RPG showcase: implementation list, focused difficulties and comparison media.
 const rpgFieldProject = projects["project-3"];
@@ -4675,6 +4723,7 @@ const makeInlineVisualExplanation = (feature, implementation, project) => {
       asset.decoding = "async";
     } else {
       asset.controls = true;
+      asset.loop = true;
       asset.playsInline = true;
       asset.preload = "none";
       asset.poster = project.resultPoster || "assets/gep/gep-gameplay.png";
@@ -5009,6 +5058,7 @@ const playPopupVideos = (root) => {
     video.muted = true;
     video.defaultMuted = true;
     video.autoplay = true;
+    video.loop = true;
     video.playsInline = true;
     video.preload = "auto";
     video.play().catch(() => {});
@@ -5144,7 +5194,6 @@ const buildPopupProjectDetail = (project) => {
         "수신·씬 준비 시점 차이와 이전 월드 상태가 남는 문제",
         "몬스터 중복 생성과 지형 높이 불일치",
         "공격·피격 애니메이션의 전이와 클립 관리 중복",
-        "미니맵 좌표 불일치와 초기 맵 표시 누락",
       ];
       const overviewTitle = type === "troubleshooting" && project === everwindProject ? problemTitles[index] : feature.title;
       const overviewCopy = type === "troubleshooting"
