@@ -83,6 +83,17 @@ reduceMotion.addEventListener("change", requestWorldUpdate);
 updateWorldScenes();
 
 // 이미지 경로와 텍스트만 교체하면 프로젝트 상세 팝업을 그대로 재사용할 수 있습니다.
+const revisedUml = (title, classes, fixedDirection) => ({
+  title,
+  routing: "elk",
+  edgeStyle: "linear",
+  get source() {
+    const direction = fixedDirection || (window.matchMedia("(max-width: 700px)").matches ? "TB" : "LR");
+    return `classDiagram\ndirection ${direction}\n${classes.trim()}`;
+  },
+  zoomable: true,
+});
+
 const projects = {
   "project-everwind-ai": {
     type: "Main Project",
@@ -177,31 +188,290 @@ const projects = {
     },
     coreFeatures: [
       {
-        title: "서버가 확정하는 이동·전투·생산",
-        why: "기존 EverWind에서는 소유 클라이언트가 몬스터의 이동과 공격을 계산하고 서버가 일부 요청을 확인해 같은 맵으로 전달했습니다. 제작도 클라이언트 UI가 재료를 차감하고 결과물을 넣었습니다. 플레이 감각을 유지하면서 이동 승인, 몬스터 상태, 피해와 아이템 지급에 일관된 기준이 필요했습니다.",
-        how: "플레이어는 이동을 먼저 화면에 반영하고, 서버는 요청마다 속도·지형 높이·벽·경계를 검사해 필요하면 확정 위치로 보정합니다. 클라이언트는 플레이어·몬스터·채집물의 선택용 콜라이더를 유지하면서 이동 차단 대상에서는 제외하고, 그 뒤의 벽도 검사합니다. 서버는 높이 격자와 XZ 장애물로 별도 검증합니다. 몬스터의 배회·추적·공격·HP·사망·리스폰은 서버가 결정합니다. 범위 스킬은 클라이언트가 후보를 보내고 서버가 대상 생존·같은 맵·거리 조건을 검사해 피해를 적용합니다. 채집은 거리·점유·잔량을, 제작은 재료와 진행 상태를 확인하며 완료 시 조건을 다시 검사해 보상을 확정합니다.",
+        title: "클라이언트가 제안하고 서버가 확정하는 게임플레이",
+        summary: "기존 EverWind에서는 특정 플레이어의 클라이언트가 몬스터를 움직였고, 제작창이 직접 재료를 차감했습니다. 이제 서버가 요청을 검증하고 몬스터 행동과 보상을 확정한 뒤 같은 맵에 필요한 상태를 전파합니다.",
+        keywords: ["서버 권위", "클라이언트 예측"],
+        aiStory: "두 플레이어가 같은 몬스터를 보고 있을 때, 어느 쪽의 화면이 판정 기준이 되어야 할까? 이 질문에서 시작했습니다. Codex와 기존 이동·공격·제작 코드를 따라가며 실제로 위치, HP, 아이템 수량을 바꾸는 곳을 찾았습니다. 저는 입력에 바로 반응해야 하는 동작과 서버의 승인을 기다려야 하는 결과를 구분했고, AI는 그 기준에 맞춰 C# 요청부와 C++ 처리부를 함께 수정했습니다.",
+        previewDiagram: revisedUml("서버의 월드 소유 관계와 요청 처리 책임", `
+          MapManager *-- GameplayProcessor : 게임 처리기
+          MapManager *-- Map : 맵 관리
+          Map o-- Actor : 개체 공유
+          Player --|> Actor
+          Monster --|> Actor
+          GameplayProcessor ..> Player : 요청 처리
+          GameplayProcessor ..> Monster : 행동 갱신`),
+        why: "기존에는 몬스터를 담당하는 클라이언트가 이동과 공격을 계산했습니다. 제작창도 직접 재료를 빼고 결과물을 넣었습니다. 여러 사람이 같은 필드를 공유하려면 누가 화면을 보고 있는지와 관계없이 서버가 월드 상태와 보상을 일관되게 결정해야 했습니다.",
+        details: [
+          ["이동", "Unity에서 먼저 움직여 입력 지연을 줄입니다. 서버는 모든 이동 요청에 대해 직전 위치에서 이동할 수 있는 거리와 경로를 검사하고, 거절한 경우 확정 위치를 돌려줍니다."],
+          ["전투", "서버가 몬스터를 직접 갱신합니다. 플레이어가 범위 공격 후보를 보내도 서버가 행동과 보고 시점을 확인하고, 타격 조건을 통과한 대상에만 피해를 적용합니다."],
+          ["생산", "채집·제작 요청의 승인과 보상 지급을 분리했습니다. 완료 시점에 점유나 재료를 다시 확인한 후에만 서버 인벤토리를 변경합니다."],
+          ["전송 범위", "행동과 피격처럼 주변 사람이 봐야 하는 변화는 같은 맵에 전파합니다. 거절 응답과 인벤토리 수량처럼 개인에게 필요한 정보는 해당 세션에 보냅니다."],
+        ],
+        tradeoff: "범위 공격의 최초 후보 탐지는 Unity가 맡습니다. 서버가 보고된 후보를 검증해 피해를 확정하지만, Unity의 모든 물리 연산을 서버에서 재현하지는 않습니다.",
       },
       {
-        title: "행동 실행과 스킬 설정의 분리",
-        why: "기존에도 플레이어 상태와 스킬 클래스가 있었지만, 서버 승인과 지연 응답까지 처리하려면 현재 선택한 대상, 실행 중인 행동의 대상, 공격·채집을 시작하는 조건을 구분할 필요가 있었습니다. 같은 스킬 설정은 여러 시전에 재사용할 수 있어야 했습니다.",
-        how: "비전투·전투·획득 중·사망 상태가 행동 허용 정책을 제공합니다. PlayerActionController는 사거리 밖 대상에 접근한 뒤 조건을 다시 확인하고 공격이나 채집을 이어갑니다. AttackAction은 대상, 서버 행동 ID, 타격 순서와 범위 검사 객체처럼 시전마다 달라지는 값을 보관합니다. SkillDefinition은 클립·타격 시간표·효과 등 공유 설정을 제공하며 화면의 애니메이션 이벤트가 서버 피해를 확정하지 않습니다. 늦은 응답은 실행 ID와 서버 행동 ID를 대조해 현재 행동에 잘못 반영되지 않게 합니다.",
+        title: "파일 기반 패치 구조",
+        summary: "게임 규칙과 맵 배치를 서버 파일로 분리했습니다. 서버는 시작할 때 파일을 검증하고, 새 규칙으로 계산한 플레이 결과와 성장 화면에 필요한 설정을 클라이언트에 전달합니다.",
+        keywords: ["데이터 기반 설계", "파일 유효성 검사", "영속성"],
+        aiStory: "운영 중 스킬 랭크 상한을 낮추면 이미 상한을 넘긴 캐릭터는 어떻게 될까? 저는 기존 투자분을 보존하고 다음 투자부터 새 기준을 적용하기로 했습니다. Codex에 서버 코드의 상수와 DB 조회, Unity 성장창의 계산식을 함께 추적하도록 요청했습니다. 그 결과를 바탕으로 파일로 옮길 규칙과 DB에 남길 기록을 구분하고, 규칙을 바꿔도 기존 계정의 투자 기록이 유지되는지 확인했습니다.",
+        previewDiagram: revisedUml("서버의 공통 정의와 성장 규칙 참조 관계", `
+          ServerApplication *-- MapManager : 월드 관리
+          ServerApplication ..> GameDataFile : 정의 파일 로드
+          GameDataFile ..> GameDataHub : 생성
+          MapManager *-- GameDataHub : 공통 정의 보관
+          GameDataHub *-- GrowthRules : 성장 설정
+          GameDataHub *-- Recipe : 제작법`),
+        why: "제작법이나 부활 대기 시간을 조정할 때마다 서버 코드를 수정하고 클라이언트에서 같은 수치를 찾아 고치는 작업을 줄이고 싶었습니다. 운영자가 공통 규칙을 파일에서 변경해도 캐릭터별 성장 이력은 그대로 유지되도록 저장 위치를 분리했습니다.",
+        details: [
+          ["공통 규칙", "GameData.ewdata에 아이템·제작법·스킬·몬스터 정의를 모았습니다. 코드에 있던 전투·부활 규칙 8개와 성장 규칙 11개도 이 파일로 옮겼습니다."],
+          ["맵과 계정 데이터", "MapData에는 지형 높이와 장애물, 스폰 위치를 저장합니다. 각 맵은 몬스터 등의 공통 정의를 ID로 참조합니다. 계정별 인벤토리와 성장 기록은 DB에서 관리합니다."],
+          ["서버 시작 시 검증", "GameDataFile이 필수 값 누락, ID 중복, 허용 범위와 참조 관계를 검사합니다. 오류가 있으면 서버 초기화를 중단합니다. 검증을 통과한 정의는 MapManager가 GameDataHub에 보관해 모든 맵에서 공유합니다."],
+          ["성장 화면 반영", "서버는 S2C_GAME_RULES로 레벨·스킬 랭크·이동 속도 상한과 이동 속도 증가량 등을 전달합니다. 성장창은 이 값으로 투자 결과를 미리 보여주고, 실제 투자는 서버가 검증한 뒤 확정합니다."],
+        ],
+        tradeoff: "변경한 파일을 서버에 배포한 뒤 재시작해야 새 규칙이 적용됩니다. 클라이언트에 전달할 규칙이 늘어나 패킷 형식이 바뀌면 서버와 클라이언트 코드도 함께 갱신해야 합니다.",
       },
       {
-        title: "Unity 편집기로 콘텐츠 작성·저장·반영",
-        why: "몬스터나 스킬 하나를 추가해도 클라이언트 외형과 서버 정의를 각각 등록해야 합니다. 맵 변경도 Unity에서 보이는 지형과 서버가 사용하는 높이·배치 데이터에 모두 반영돼야 합니다. 작업 씬과 에셋의 기존 참조를 유지하면서 출력물을 갱신하는 제작 흐름을 만들었습니다.",
-        how: "맵 편집기는 저장한 Unity 작업 씬을 다시 열어 배치물을 수정하고, 저장 및 업데이트에서 작업 씬·맵 외형 프리팹·서버 TXT·높이 파일을 갱신합니다. 엔티티 편집기는 종류에 맞춰 수치·모델·클립·Profile과 외형 또는 배치 프리팹을 연결합니다. 아이템·제작법 편집기는 기존 ScriptableObject를 활용해 재료와 결과를 서버 ID에 대응시킵니다. 스킬 편집기는 클립·타격 시간표·랭크별 수치·효과·범위를 편집해 SO와 서버 정의를 갱신합니다. 서버 공통 정의는 GameData.ewdata, 맵 공간과 배치는 MapData, 계정과 개인 진행은 DB에 둡니다. 클라이언트는 Addressables 콘텐츠를 빌드하며, 서버 파일 변경은 배포본에 반영하고 서버를 다시 시작해야 적용됩니다.",
+        title: "Unity 커스텀 에디터를 활용한 콘텐츠 추가 및 자동 빌드",
+        summary: "Unity에서 맵·엔티티·아이템·제작법·스킬을 편집하고 저장하면 같은 입력값으로 클라이언트 에셋과 서버 패치 파일을 갱신한 뒤 Addressables 빌드를 자동으로 실행합니다.",
+        keywords: ["커스텀 에디터", "ScriptableObject", "Addressables"],
+        aiStory: "스킬의 타격 시점을 바꿀 때 Unity 에셋과 서버 파일에 같은 값을 두 번 입력하면 판정과 연출이 어긋날 수 있었습니다. Codex와 함께 서버가 타격 시간을 읽는 곳과 Unity가 스킬을 재생하는 코드를 추적했습니다. 저는 편집기에서 한 번만 입력할 항목과 각 파일에 기록할 값을 정하고, AI와 함께 편집기별 저장 코드에 공통 빌드 함수를 연결했습니다.",
+        previewDiagram: revisedUml("Unity 편집기별 생성 코드와 공통 빌드 의존성", `
+          MapEditorExport <.. MapEditorWindow : 맵 내보내기
+          SkillEditorGenerate <.. SkillEditorWindow : 스킬 생성
+          ItemRecipeEditorGenerate <.. ItemRecipeEditorWindow : 아이템과 제작법 생성
+          MapEditorWindow ..> EntityEditorGenerate : 빌드
+          SkillEditorWindow ..> EntityEditorGenerate : 빌드
+          ItemRecipeEditorWindow ..> EntityEditorGenerate : 빌드
+          EntityEditorWindow ..> EntityEditorGenerate : 생성과 빌드`),
+        why: "서버의 패치 파일 형식을 정한 뒤에는 콘텐츠 제작자가 파일 구조를 몰라도 작업을 끝낼 수 있게 하고 싶었습니다. Unity에서 콘텐츠를 저장하는 한 번의 작업으로 서버 데이터와 클라이언트 에셋을 함께 갱신하고, 수동 빌드를 빠뜨려 이전 번들이 실행되는 문제도 줄였습니다.",
+        details: [
+          ["콘텐츠 편집", "맵 편집기는 작업 씬의 배치를 외형 프리팹과 서버 맵 파일로 내보냅니다. 엔티티 편집기에서는 모델과 능력치를 설정하고, 아이템·제작법 편집기에서는 카탈로그에서 고른 재료와 결과물을 아이템 ID로 연결합니다."],
+          ["스킬 생성", "타격 시점과 랭크별 쿨타임을 편집하고 Generate를 누르면 스킬 ScriptableObject와 카탈로그를 갱신합니다. 같은 값으로 GameData.ewdata의 skillhit과 skillrank 행을 다시 작성합니다. 편집 중 다른 작업이 서버 파일을 변경했다면 덮어쓰기를 중단합니다."],
+          ["자동 빌드와 재시도", "에셋과 서버 파일을 저장한 뒤 각 편집기가 EntityEditorGenerate.BuildContent를 호출해 Addressables 콘텐츠를 빌드합니다. 빌드가 실패해도 저장 결과는 유지되므로 Rebuild Addressables 메뉴에서 빌드만 다시 실행할 수 있습니다."],
+          ["결과 검증", "기본 공격을 편집기로 다시 생성해 등록과 빌드를 확인했습니다. 맵 저장 후에는 빌드가 한 번만 실행되는지 확인하고, 작업 씬과 실행 번들에서 나무 61개의 좌표를 대조했습니다."],
+        ],
+        tradeoff: "자동화 범위는 서버 파일 갱신과 클라이언트 번들 빌드까지입니다. 서버 배포와 재시작은 별도로 진행합니다. 엔티티와 아이템·제작법 편집기는 원본을 변경하지 않는 검사까지만 진행했습니다.",
       },
       {
-        title: "Addressables 번들에 편집 결과 반영",
-        why: "프리팹에 검과 나무가 저장됐는데도 실행 화면에는 보이지 않았습니다. 에디터의 기존 빌드 사용 모드가 변경 이전 Addressables 번들을 읽고 있었습니다.",
-        how: "AI Agent와 원본 프리팹과 실행 번들을 비교해 원인을 확인했습니다. 콘텐츠를 다시 빌드해 검 표시와 맵 변경을 확인하고, 편집기 저장 뒤 콘텐츠 빌드를 연결했습니다. 파일은 저장됐지만 빌드가 실패한 경우에는 저장 결과를 보존하고 Rebuild Addressables에서 빌드만 재시도할 수 있게 했습니다.",
+        title: "책임 연쇄 패턴으로 구성한 요청별 검증 체인",
+        summary: "기존 서버는 이동 패킷을 해석하면서 플레이어 위치까지 바꿨습니다. 이제 게임 스레드에서 요청마다 필요한 검사기를 연결하고, 모든 검사를 통과한 뒤에만 상태를 변경합니다.",
+        keywords: ["책임 연쇄 패턴", "유효성 검사"],
+        aiStory: "채집 버튼을 누른 순간에는 자원이 비어 있어도 서버가 요청을 처리하기 전에 다른 플레이어가 먼저 점유할 수 있습니다. 저는 이런 경우를 기준으로 AI와 검사 시점과 순서를 검토했습니다. 여러 요청에서 반복되는 조건은 검사기로 분리하고, 각 처리 함수에서 어떤 순서로 검사하는지 바로 읽을 수 있게 했습니다. AI에는 C#과 C++의 패킷 필드와 크기를 대조하고 잘못된 요청이 거절되는지 확인하는 작업도 맡겼습니다.",
+        previewDiagram: revisedUml("검증 체인의 소유 관계와 이동·채집 검사기의 상속 구조", `
+          GameplayProcessor ..> Validation : 요청별 체인 구성
+          Validation *-- Validator : 첫 검사기
+          Validator *-- Validator : 다음 검사기
+          Validator ..> ValidationContext : 검사 대상 참조
+          Validator <|-- ActionIdleValidator
+          Validator <|-- MovementGeometryValidator
+          Validator <|-- ResourceAvailabilityValidator`),
+        why: "이동과 채집은 모두 다른 행동을 수행 중인지 확인해야 합니다. 이후 이동은 경로와 거리를, 채집은 자원의 존재와 점유 상태를 확인합니다. 공통 검사를 재사용하면서도 요청별로 순서를 바꿀 수 있도록 책임 연쇄 패턴(Chain of Responsibility)을 적용했습니다.",
+        details: [
+          ["수신과 실행", "IOCP 수신부에서 Session이 TCP 프레임을 조립하고 PacketMethod가 헤더 ID와 본문 크기를 확인합니다. 전용 패킷을 복사해 MapManager의 작업 큐에 넣고, 게임 스레드에서 처리할 때 현재 플레이어와 맵, 요청, 서버 시각을 ValidationContext로 묶습니다."],
+          ["체인 구성", "GameplayProcessor의 각 요청 처리 함수가 Validation::Chain()으로 독립된 체인을 만들고 Then<T>()로 검사기를 연결합니다. Validation이 첫 검사기를, 각 검사기가 다음 검사기를 std::unique_ptr로 소유합니다. 한 요청의 검사 순서가 다른 요청에 영향을 주지 않습니다."],
+          ["실패 처리", "Validator::Check()는 자신의 Validate()가 성공한 경우에만 다음 검사기에 같은 컨텍스트를 넘깁니다. 실패하면 그 오류를 즉시 반환합니다. 검사기가 하나도 없는 체인도 BadRequest로 거절합니다."],
+          ["이동 요청", "이동 순번, 행동 가능 상태, 지형과 벽, 허용 이동 거리, 튜토리얼 제한 순으로 검사합니다. 벽을 통과하는 경로라면 그 단계에서 중단하므로 서버 좌표와 남은 이동 가능 거리가 그대로 유지됩니다."],
+          ["채집 요청", "다른 행동을 하는지, 비전투 상태인지, 자원이 존재하는지, 도달 가능한 거리인지, 점유할 수 있는지를 확인합니다. 검사를 모두 통과한 뒤 처리 함수가 TryReserve()로 자원 예약에 성공해야 채집을 시작합니다."],
+          ["완료 판정", "채집이 끝날 때는 이미 행동 중이므로 시작 조건을 그대로 적용할 수 없습니다. GameplayProcessor가 거리와 점유자, 잔량을 다시 확인하고 수확에 성공한 경우에만 인벤토리를 갱신합니다."],
+          ["검증 결과", "검사 중 하나가 실패하면 다음 검사기를 실행하지 않는지, 맵을 옮긴 뒤 이전 맵의 요청이 도착하면 거절하는지 확인했습니다."],
+        ],
       },
       {
-        title: "게임 패킷 분배와 요청별 검증",
-        why: "하나의 TCP 수신에 게임 메시지의 일부만 오거나 여러 메시지가 합쳐질 수 있습니다. 수신 프레임을 분리한 뒤 요청별 검사를 거쳐야 하고, 승인 응답과 나중에 발생하는 실제 게임 결과도 구분해야 합니다.",
-        how: "Session이 TCP 바이트를 프레임으로 조립합니다. PacketMethod가 헤더 ID·길이·인증 조건을 확인하고 종류별 본문을 해석한 뒤, 게임 요청을 MapManager 작업 큐에 전달합니다. 게임 스레드의 처리 함수가 이동·공격·채집 등 각 요청에 필요한 Validation 체인을 구성합니다. 검사기는 첫 실패를 반환하고 실제 상태 변경은 처리 함수가 담당합니다. ACK는 요청 ID에 대한 승인 또는 거절입니다. 피해나 아이템 획득 등 플레이 결과는 별도 이벤트로 받아 화면과 인벤토리에 반영합니다.",
+        title: "AI가 생성한 서버·클라이언트 패킷 처리 코드 간소화",
+        summary: "AI에 코드 생성을 위임하면서 제가 의도하지 않은 중간 클래스와 변환 로직이 늘어났습니다. 이동 요청 하나를 직접 따라가며, Unity가 만든 전용 패킷을 C++ 처리 함수에서 바로 사용할 수 있도록 구조를 정리했습니다.",
+        keywords: ["리팩터링", "패킷 직렬화", "책임 분리"],
+        aiStory: "기능은 동작했지만 이동 패킷의 필드 하나를 바꾸려 해도 어디까지 고쳐야 할지 바로 파악하기 어려웠습니다. 저는 AI에 기존 송수신 경로와 각 타입의 사용처를 대조하도록 맡겼습니다. 그 결과를 보며 같은 값을 다른 객체에 옮겨 담기만 하는 단계는 걷어내고, 요청을 보낸 곳부터 서버가 상태를 바꾸는 곳까지 제가 직접 추적할 수 있도록 정리했습니다.",
+        previewDiagram: revisedUml("간소화 후 Unity와 C++이 공유하는 이동 패킷 형식", `
+          PlayerServerTransmitter ..> PKT_C2S_MOVE_REQUEST : Unity에서 생성
+          PacketMethod ..> PKT_C2S_MOVE_REQUEST : 서버에서 해석
+          PacketMethod --> MapManager : 작업 등록
+          MapManager *-- GameplayProcessor : 처리기 소유
+          GameplayProcessor ..> PKT_C2S_MOVE_REQUEST : 이동 값 참조`),
+        why: "AI로 기능을 빠르게 추가할수록 한 가지 변경이 여러 파일에 걸쳐 중복되는 경우가 생겼습니다. 제가 직접 수정하고 결과를 설명할 수 있는 범위로 코드를 줄이기 위해 각 단계가 실제로 어떤 판단을 하는지 확인했습니다.",
+        details: [
+          ["변경 전", "Unity는 위치와 이동 순번을 공통 Request에 넣었습니다. PacketMethod가 RequestKind를 보고 다시 이동 패킷으로 변환했고, C++ 서버는 수신한 값을 공통 Request에 옮겨 처리 함수로 넘겼습니다. 응답도 공통 Event에서 전용 패킷으로 변환했습니다."],
+          ["Unity 송신", "PlayerServerTransmitter가 위치·순번·보정 세대를 PKT_C2S_MOVE_REQUEST에 바로 담습니다. NetworkClient는 요청 ID와 맵 세대를 기록합니다. 요청 종류마다 공통 객체를 다시 해석하던 분기를 제거했습니다."],
+          ["C++ 서버", "PacketMethod가 헤더 ID와 본문 크기를 확인한 뒤 전용 구조체로 복사합니다. GameWork가 이 값을 보관하고 MapManager의 게임 스레드에서 HandleMoveRequest에 전달합니다. 응답도 전용 PKT_S2C 구조체에 직접 작성합니다."],
+          ["Unity 수신", "수신 종류는 PacketType으로 구분하고 기존 ServerMessage를 화면과 개체에 전달합니다. AI가 제안한 개체별 수신 인터페이스는 기존 송수신기와 역할이 겹쳐 추가하지 않았습니다."],
+          ["검증 책임", "여러 조건을 순서대로 확인하는 클라이언트 요청에는 검증 체인을 유지했습니다. 서버가 직접 판단하는 타격·채집 완료·제작 완료 조건은 GameplayProcessor에 모아 결과를 적용하는 곳에서 확인할 수 있게 했습니다."],
+          ["호환성 확인", "전환 당시 C#과 C++의 요청 24종과 응답 22종에서 필드와 크기를 대조했습니다. 후속 정리 뒤에는 기존 패킷 자료 46건의 바이트가 일치하는지 확인했습니다."],
+        ],
       },
     ],
+    otherFeaturesNote: "기존 EverWind에서 구조나 동작 방식을 바꾼 시스템을 중심으로 정리했습니다.",
+    otherFeatures: [
+      {
+        title: "입력은 즉시 반영하고 이동 경로는 매번 검증",
+        summary: "기존 서버는 클라이언트가 보낸 좌표를 세션에 저장하고 같은 맵에 전달했습니다. 이제 서버가 이동 경로와 거리를 검사하고, 요청을 거절하면 클라이언트에 확정 위치를 돌려줍니다.",
+        keywords: ["클라이언트 예측", "위치 보정"],
+        aiStory: "서버가 이동을 검사한다는 설명만으로는 부족했습니다. 제가 확인하고 싶었던 건 클라이언트가 벽에 닿았다고 알려주지 않아도 서버가 막을 수 있느냐는 점이었습니다. AI와 로컬 예측과 서버 검사 경로를 나누고, 통과 가능한 채집물 뒤에 벽이 있는 상황도 검사했습니다.",
+        previewDiagram: revisedUml("Unity의 이동 예측과 C++ 서버의 이동 검사", `
+          MovementMotor --> PlayerServerTransmitter : 이동 요청 생성
+          PlayerServerTransmitter ..> MovementMotor : 위치 보정
+          GameplayProcessor ..> MovementGeometryValidator : 경로 검사
+          GameplayProcessor ..> MovementBudgetValidator : 허용 거리 검사
+          MovementGeometryValidator --|> Validator
+          MovementBudgetValidator --|> Validator`),
+        why: "매번 응답을 기다리면 내 캐릭터의 조작이 늦어집니다. 반대로 최종 좌표만 확인하면 벽 너머로 이동한 경로를 놓칠 수 있습니다. 입력 반응과 이동 가능 여부를 서로 다른 시점에 처리했습니다.",
+        details: [
+          ["Unity", "MovementMotor가 BoxCastAll 결과에서 플레이어·몬스터·채집물을 제외하고 가장 가까운 장애물을 찾습니다. 선택과 채집에 쓰는 콜라이더는 유지했습니다."],
+          ["서버", "이동 순번과 행동 상태를 확인한 뒤 지형 높이, 벽, 맵 경계와 허용 이동 거리를 검사합니다. 통과한 요청만 위치와 남은 이동 가능 거리에 반영합니다."],
+          ["응답 처리", "PlayerServerTransmitter가 이동 순번과 보정 세대를 관리합니다. 원격 개체는 서버의 최신 목표 위치로 보간합니다."],
+        ],
+        tradeoff: "클라이언트는 지면 콜라이더를, 서버는 높이 표본과 장애물의 평면 영역을 사용합니다. 두 지형 표현의 차이로 위치 보정이 발생할 수 있습니다.",
+      },
+      {
+        title: "몬스터 소유 플레이어를 없앤 서버 시뮬레이션",
+        summary: "기존에는 소유 플레이어가 몬스터의 이동과 공격을 계산했습니다. 이제 서버가 배회부터 공격·사망·재생성까지 결정하고 Unity는 확정된 상태를 보간해 보여줍니다.",
+        keywords: ["위치 보간", "몬스터 AI", "서버 권위"],
+        aiStory: "기존 EnemyNetworkSync에는 내가 소유자인지에 따라 직접 움직이거나 남의 좌표를 따라가는 분기가 있었습니다. 저는 몬스터의 판단 주체를 서버 하나로 고정했습니다. AI와 기존 행동 조건을 Monster에 모으고, 클라이언트에는 다시 등장했을 때 이전 피격 동작이 남지 않도록 초기화 코드를 연결했습니다.",
+        previewDiagram: revisedUml("서버 몬스터의 상속 구조와 갱신 책임", `
+          Actor <|-- Monster
+          IDamageable <|.. Monster
+          Map o-- Actor : 개체 공유
+          GameplayProcessor ..> Monster : 행동과 재생성 관리
+          Monster ..> Skill : 공격 조건 참조`),
+        why: "같은 맵에서 누가 몬스터를 먼저 만났는지가 공격이나 재생성의 기준이 되지 않도록 했습니다. 서버가 관리하는 몬스터의 생명주기와 Unity 오브젝트를 생성하고 숨기는 시점도 분리했습니다.",
+        details: [
+          ["판단", "Monster가 배회와 추적, 공격 가능 여부를 판단합니다. 서버는 종류 정의에서 읽은 공격 스킬과 주기를 사용하고 피해와 사망을 처리합니다."],
+          ["재생성", "리스폰 주기를 맵의 개별 배치에서 몬스터 종류 정의로 옮겼습니다. 같은 종류는 설정을 공유하고 0초는 재생성을 끄는 값으로 사용합니다."],
+          ["외형 재사용", "WorldLoader는 퇴장한 개체를 같은 맵 안에 비활성 상태로 보관합니다. ID와 종류가 같으면 위치·HP·행동·보간·Animator를 초기화합니다. 맵을 떠날 때는 보관한 객체도 정리합니다."],
+        ],
+      },
+      {
+        title: "범위 스킬의 후보 탐지와 실제 피해 판정 분리",
+        summary: "기존에는 범위 스킬이 Unity에서 찾은 대상마다 피해를 계산했습니다. 이제 Unity는 타격별 후보를 보내고, 서버가 행동과 거리, 보고 시점을 확인해 피해를 확정합니다.",
+        keywords: ["OverlapSphere"],
+        aiStory: "제가 만들고 싶었던 건 시전자 주변에 터지는 기술과 선택한 몬스터 위치에 남는 기술이었습니다. AI와 생성 기준을 두 가지로 확장한 뒤, 판정용 구체와 파티클의 기준점을 따로 편집하도록 했습니다. 이펙트를 보기 좋게 옮겨도 판정 범위는 유지돼야 했습니다.",
+        previewDiagram: revisedUml("범위 탐지와 타격별 후보를 관리하는 클래스", `
+          SkillDefinition <|-- RangedSkill
+          AttackAction --> SkillDefinition : 공유 스킬 참조
+          AttackAction --> SkillRangeDetector : 이번 시전의 탐지 객체
+          SkillDefinition ..> SkillRangeDetector : 후보 탐지
+          GameplayProcessor ..> Action : 타격별 후보 저장`),
+        why: "클라이언트에서 여러 구체가 한 몬스터와 겹쳐도 한 타격에 피해를 여러 번 주면 안 됩니다. 반면 다음 타격 순서에 같은 대상이 들어오면 다시 피해를 줄 수 있어야 합니다.",
+        details: [
+          ["탐지", "스킬 편집기에서 시전자 또는 대상 기준의 중심과 각 구체의 반경을 지정합니다. Unity는 OverlapSphere로 찾은 대상의 중복을 제거해 타격 순서와 함께 보고합니다."],
+          ["보고 검사", "서버에서 AttackAction, AttackReportSkill, AttackReportTiming 검사기를 차례로 실행합니다. 통과한 대상 ID는 타격 순서별로 나눠 보관합니다."],
+          ["피해 확정", "CheckImpact가 시전자와 대상의 생존, 같은 맵 여부, 승인된 중심에서의 거리와 몬스터 여부를 확인합니다. 실제 HP는 서버가 변경합니다."],
+        ],
+        tradeoff: "서버는 클라이언트가 보내지 않은 후보까지 독립적으로 탐색하지 않습니다. 보고된 대상이 서버의 허용 범위에 있는지를 검사합니다.",
+      },
+      {
+        title: "채집 점유와 제작 보상을 완료 시점에 재검사",
+        summary: "기존에는 제작창이 인벤토리의 재료와 결과물을 직접 바꿨습니다. 이제 서버가 채집 점유와 제작 재료를 완료 시점에 다시 검사하고 보상을 지급합니다.",
+        keywords: ["자원 예약", "완료 시점 재검증"],
+        aiStory: "기존 CraftUI에서 재료를 차감한 직후 결과물을 넣던 코드를 출발점으로 삼았습니다. AI와 함께 시작 직후 취소하거나, 채집 도중 대상에서 멀어지거나, 같은 요청이 반복되는 경우를 나눴습니다. 제가 정한 기준은 승인 응답을 받았다는 이유만으로 아이템을 지급하지 않는 것이었습니다.",
+        previewDiagram: revisedUml("채집물·제작법·인벤토리를 다루는 서버 클래스", `
+          Actor <|-- Resource
+          Actor <|-- Player
+          GameplayProcessor ..> Resource : 점유와 잔량 검사
+          GameplayProcessor ..> Player : 인벤토리 변경
+          GameplayProcessor ..> Recipe : 재료와 결과 수량 참조`),
+        why: "채집물은 여러 사람이 접근하지만 보상은 점유한 사람에게만 돌아가야 합니다. 제작 역시 버튼을 누른 뒤 시간이 지나므로 실제 소비 순간에 유효한 재료를 기준으로 삼았습니다.",
+        details: [
+          ["채집", "완료 시 자원이 같은 맵에 남아 있는지, 거리와 점유자, 잔량이 유효한지 확인합니다. Harvest가 성공한 뒤 아이템을 넣고 자원 상태를 갱신합니다."],
+          ["제작", "서버 제작법에서 필요한 모든 재료의 수량을 먼저 확인합니다. 하나라도 부족하면 중단하고, 충족하면 재료를 차감한 뒤 정해진 개수만큼 결과물을 지급합니다."],
+          ["진행도", "서버에서 지급한 아이템에 연결된 채집·제작 키로 퀘스트 진행을 기록합니다. UI는 서버가 보낸 수량으로 갱신합니다."],
+        ],
+      },
+      {
+        title: "서버의 맵 정보 수신과 Unity의 플레이 준비 분리",
+        summary: "기존에는 DataCenter에 모은 정보를 SceneLoader가 월드에 전달했습니다. 이제 맵별로 서버 정보 수신과 Addressables 로딩 완료를 구분하고, 개체 생성까지 마친 뒤 플레이를 시작합니다.",
+        keywords: ["스냅샷", "비동기 로딩", "Addressables"],
+        aiStory: "접속 성공 로그만으로는 실제 캐릭터가 보이는지 알 수 없었습니다. AI와 확인 지점을 로그인, 맵 수신, 외형 로드, 스폰, 로그아웃으로 나눴습니다. 실제 로그인 후 개체가 생성되는지와 종료 후 남은 에셋 핸들까지 확인했습니다.",
+        previewDiagram: revisedUml("맵의 네트워크 상태와 에셋을 참조하는 클래스", `
+          ContainerInMap --> NetworkClient : 통신 참조
+          ContainerInMap --> WorldLoader : 월드 생성 요청
+          WorldLoader --> ContainerInMap : 맵 정보 참조
+          ContainerInMap ..> Addressables : 에셋 로드`),
+        why: "서버가 내려준 개체 ID와 위치가 있어도 Unity가 사용할 프리팹이 준비되지 않으면 화면에 배치할 수 없습니다. 통신과 에셋 로딩의 완료 조건을 따로 관리했습니다.",
+        details: [
+          ["수신", "PacketMethod가 해석한 정보를 메인 스레드로 전달합니다. ContainerInMap이 현재 맵의 스냅샷과 비동기 에셋 준비를 관리합니다."],
+          ["전환", "WorldLoader가 씬을 전환하고 실제 개체를 생성합니다. 공통 에셋은 접속 동안 재사용하며 맵이 바뀌면 맵별 핸들과 세대를 갱신합니다."],
+          ["확인", "실제 접속 검사에서 로컬 플레이어와 몬스터의 생성, 부활과 이동 승인을 확인했습니다. 로그아웃하고 로그인 화면에 돌아온 뒤 공통·맵 핸들은 모두 0개였습니다."],
+        ],
+      },
+    ],
+    troubleshooting: [
+      {
+        title: "저장한 검과 나무가 게임 화면에 반영되지 않는 문제",
+        problem: "프리팹에는 검이 연결돼 있었고 작업 씬에서 옮긴 나무도 저장돼 있었습니다. 게임을 실행하면 검이 보이지 않고 나무는 이전 위치에 남았습니다.",
+        solutionLabel: "원인과 해결 방법",
+        solution: "프리팹을 저장해도 게임은 이전에 빌드한 Addressables 번들을 읽고 있었습니다. 편집기에서 저장이나 생성을 마치면 번들을 자동으로 다시 빌드하도록 연결했습니다.",
+        keywords: ["Addressables", "에셋 번들", "빌드 자동화"],
+        aiStory: "검이 잘못된 위치에 붙은 걸까, 아예 생성되지 않은 걸까? AI와 실행 번들에서 생성한 캐릭터를 검사하니 원본 프리팹에 있던 검이 빠져 있었습니다. 나무에서도 같은 문제가 반복되자 편집 후 빌드를 빠뜨릴 수 없도록 저장 절차를 바꿨습니다.",
+        previewDiagram: revisedUml("저장한 콘텐츠와 실행 번들을 연결하는 빌드 코드", `
+          MapEditorWindow ..> MapEditorExport : 씬과 맵 데이터 저장
+          MapEditorWindow ..> EntityEditorGenerate : 저장 후 빌드
+          EntityEditorWindow ..> EntityEditorGenerate : 생성 후 빌드
+          EntityEditorGenerate ..> AddressableAssetSettings : 번들 생성`),
+        why: "원본을 다시 열어 보는 검사로는 기존 빌드를 사용하는 Play Mode의 결과를 보장할 수 없었습니다. 실제 게임이 읽는 데이터를 검증 대상으로 삼았습니다.",
+        details: [
+          ["원인", "기존 빌드 사용 모드에서는 프리팹을 저장해도 이미 만들어진 번들의 내용이 바뀌지 않습니다."],
+          ["수정", "맵·엔티티·스킬·아이템 및 제작법의 저장과 생성 뒤에 빌드를 연결했습니다. 저장 실패와 빌드 실패를 구분해 재시도할 때 중복으로 생성할 필요가 없도록 했습니다."],
+          ["재검증", "재빌드한 번들로 로컬·원격 캐릭터 생성 경로에서 검 한 개와 손·등 전환을 확인했습니다. 맵은 작업 씬과 번들의 나무 61개 좌표를 비교했습니다."],
+        ],
+      },
+      {
+        title: "첫 타격 전에 취소해도 쿨타임이 표시되는 문제",
+        problem: "서버에서는 첫 적중 전에 공격을 취소하면 쿨타임이 시작되지 않았습니다. 그런데 실제 플레이에서는 스킬 버튼에 대기 시간이 남았습니다.",
+        solutionLabel: "원인과 해결 방법",
+        solution: "서버는 첫 적중부터 쿨타임을 계산했지만 클라이언트는 시전 직후부터 시간을 따로 기록했습니다. 이 로컬 캐시를 제거하고 버튼에 서버가 확정한 남은 시간만 표시했습니다.",
+        keywords: ["서버 권위", "상태 동기화"],
+        aiStory: "AI가 서버와 PlayerProgression을 수정한 뒤 제가 다시 플레이하니 같은 문제가 남았습니다. 이번에는 스킬 버튼에 표시되는 시간이 어디서 왔는지 거꾸로 따라갔습니다. 그 과정에서 GameplayIntegration이 시전 직후 별도 값을 넣고 있던 것을 발견했습니다.",
+        previewDiagram: revisedUml("서버에서 받은 쿨타임을 조회하는 Unity 클래스", `
+          GameplayIntegration ..> PlayerProgression : 스킬 상태 조회
+          PlayerProgression *-- SkillProgress : 스킬별 상태
+          GameplayIntegration ..> SkillCooldownChanged : 표시 값 반환`),
+        why: "플레이어가 스킬을 다시 사용할 수 있는지 결정하는 서버와 버튼에 시간을 표시하는 클라이언트가 각자 시계를 시작했습니다. 타격 결과가 늦게 오거나 취소되면 두 값이 어긋났습니다.",
+        details: [
+          ["시작 기준", "일반 공격 스킬은 첫 유효 타격에서만 시작합니다. 적중 뒤 취소해도 기존 만료 시각을 유지합니다. 버프는 효과가 실제 적용되는 때를 기준으로 합니다."],
+          ["표시 경로", "시전 시작 이벤트가 자체적으로 넣던 캐시를 제거했습니다. 서버에서 내려온 남은 시간을 성장 상태와 HUD에 반영합니다."],
+          ["재검증", "Firewall의 타격 7회에 서버 피해 이벤트 7회와 쿨타임 시작 1회를 확인했습니다. 클라이언트에서도 첫 적중 전 취소와 서버 상태 수신을 검사했습니다."],
+        ],
+      },
+      {
+        title: "다단 공격에서 두 번째 피해부터 숫자가 사라지는 문제",
+        problem: "한 번 시전한 스킬이 같은 몬스터를 여러 번 맞히면 첫 피해 숫자만 보였습니다. 실제 피해가 누락됐는지 표시가 누락됐는지 구분해야 했습니다.",
+        solutionLabel: "원인과 해결 방법",
+        solution: "같은 시전에서 같은 대상을 다시 맞히면 UI가 후속 타격을 중복으로 처리했습니다. 서버 시각과 적중 직후 HP도 비교해 같은 시각에 연달아 들어온 피해를 구분했습니다.",
+        keywords: ["중복 제거"],
+        aiStory: "AI와 서버에서 나온 피해 이벤트 수와 Unity가 내보낸 피해 숫자 수를 나눠 세었습니다. 서버가 보낸 횟수는 맞았습니다. 시전과 대상만으로 중복을 걸러내면 정상적인 후속 타격까지 사라진다는 점을 확인했습니다.",
+        previewDiagram: revisedUml("피해 이벤트의 중복 검사와 UI 구독 관계", `
+          WorldLoader ..> GameplayIntegration : 피해 표시 요청
+          GameplayIntegration ..> ServerMessage : 중복 판별 값 참조
+          GameplayIntegration ..> PlayEvents : 피해 이벤트 발행
+          EnemyHpUIManager ..> PlayEvents : 피해 이벤트 구독`),
+        why: "시전 ID는 공격 한 번을 가리키지만 그 안에는 여러 타격이 들어갑니다. 시각만 추가해도 같은 서버 갱신 주기에 연달아 들어온 피해를 구분하기 어렵습니다.",
+        details: [
+          ["비교 기준", "맵 세대, 시전 ID, 대상 ID에 서버 시각과 적중 후 HP를 더해 중복을 판별했습니다. 같은 대상의 HP가 연속으로 줄었다면 각각의 피해를 따로 표시합니다."],
+          ["재검증", "Firewall을 기준으로 서버의 일곱 번 피해와 GameplayIntegration의 피해 숫자 일곱 개 방출을 각각 확인했습니다."],
+        ],
+      },
+      {
+        title: "자동 접근 후 스킬이 즉시 발동되지 않는 문제",
+        problem: "사거리 밖에서 범위 스킬을 사용하면 캐릭터가 몬스터 앞까지 자동으로 접근했지만, 접근이 끝나도 스킬이 즉시 발동되지 않았습니다.",
+        solutionLabel: "원인과 해결 방법",
+        solution: "Unity는 몬스터의 반경을 고려해 멈췄지만 서버는 대상 중심 스킬의 생성 위치를 검사할 때 이 반경을 누락해 시전을 거절했습니다. 서버의 허용 거리 계산에도 대상 반경을 포함했습니다.",
+        keywords: ["거리 판정"],
+        aiStory: "화면에서는 이미 사거리 안에 들어온 것처럼 보였습니다. AI와 접근이 끝난 좌표를 기준으로 클라이언트와 서버의 거리식을 비교했습니다. 두 판정이 몬스터의 몸집을 서로 다르게 반영하고 있었습니다.",
+        previewDiagram: revisedUml("자동 접근과 시전 사거리 검사를 담당하는 클래스", `
+          PlayerActionController ..> ApproachTargetAction : 접근 행동 생성
+          PlayerActionController ..> AttackAction : 공격 행동 생성
+          ApproachTargetAction --|> MoveAction
+          ApproachTargetAction --> ServerTransmitter : 대상 반경 참조
+          AttackAction --> SkillDefinition : 시전 거리 검사
+          AttackRangeValidator ..> MapManager : 서버 사거리 검사`),
+        why: "클라이언트가 멈추는 지점과 서버가 시전을 허용하는 지점이 다르면 정상적인 자동 접근도 거절됩니다. 특정 스킬의 사거리만 늘리면 대상 크기에 따라 같은 현상이 다시 생길 수 있습니다.",
+        details: [
+          ["비교", "클라이언트가 접근을 완료하는 경계와 서버가 범위 생성 위치를 확인하는 경계에서 대상 반경이 계산에 들어가는 방식을 대조했습니다."],
+          ["재검증", "수정 후 접근 완료 지점에서는 승인이 나고, 실제 사거리 밖에서는 여전히 요청이 거절되는지 확인했습니다."],
+        ],
+      },
+    ],
+    reflectionTitle: "AI와 작업할 때 제가 정한 완료 기준",
+    reflection: "혼자 C++ 서버와 Unity 클라이언트, 제작 도구를 함께 바꾸다 보니 한쪽을 고쳐도 다른 쪽에 예전 규칙이 남기 쉬웠습니다. 그래서 저는 먼저 플레이 상황과 기대 결과를 정하고, Codex에 관련 코드와 저장 파일을 추적하는 일, 양쪽 구현을 맞추는 일, 반복 검사를 맡겼습니다. Unity MCP와 CLI로는 에디터에 저장한 결과와 실행 중인 상태를 확인했습니다.\n\n쿨타임을 고쳤다는 첫 결과를 받고 직접 공격을 취소해 보니 버튼에는 여전히 시간이 남았습니다. 그 뒤로는 서버가 확정한 값이 실제 버튼에 어떻게 보이는지, 저장한 프리팹이 실행 번들에서도 바뀌었는지까지 확인했습니다. 같은 기능도 코드 검사, 에디터 실행, 실제 접속에서 확인한 범위를 나눠 기록했습니다.",
   },
   "project-1": {
     type: "Main Project",
@@ -2300,6 +2570,149 @@ everwindDesignDocument.systemFlow = [];
 everwindDesignDocument.diagram = null;
 everwindProject.designDocument = everwindDesignDocument;
 
+projects["project-everwind-ai"].designDocument = {
+  architectureOnly: true,
+  buttonLabel: "시스템 아키텍처",
+  modalTitle: "시스템 아키텍처",
+  kicker: "EVERWIND REVISED EDITION / SYSTEM ARCHITECTURE",
+  title: "Client·Server·Database를 연결하는 전체 시스템 구조",
+  summary: "Unity가 플레이어의 행동을 요청하면 C++ 서버가 맵과 게임 규칙에 따라 결과를 확정합니다. 서버는 공통 규칙과 배치를 파일에서 읽고, 계정별 진행 상황은 MariaDB에 저장합니다.",
+  technicalDocs: [
+    {
+      id: "client",
+      label: "CLIENT",
+      title: "Unity 클라이언트 시스템 아키텍처",
+      summary: "NetworkClient가 받은 패킷을 PacketMethod가 해석하고 메인 스레드로 전달합니다. ContainerInMap은 맵 스냅샷과 Addressables 에셋을 준비하고, WorldLoader는 씬을 전환해 개체를 생성합니다. 플레이 중에는 개체별 송수신기가 서버의 확정 상태를 반영하고 PlayEvents가 UI에 변화를 알립니다.",
+      architectureTitle: "네트워크 수신과 월드 구성, 개체별 상태 반영",
+      diagram: revisedUml("Unity 클라이언트 모듈 관계 UML", `
+        NetworkClient ..> PacketMethod : 패킷 해석
+        PacketMethod ..> UnityMainThreadDispatcher : 메인 스레드 등록
+        PacketMethod ..> ContainerInMap : 맵 메시지 전달
+        ContainerInMap ..> Addressables : 에셋 로드
+        ContainerInMap --> WorldLoader : 월드 생성
+        WorldLoader --> ServerTransmitterManager : 개체 등록
+        PacketMethod ..> GameplayIntegration : 플레이 결과 적용
+        GameplayIntegration ..> PlayEvents : UI 이벤트
+        GameplayIntegration --> ServerTransmitterManager : 상태 전달
+        ServerTransmitterManager *-- PlayerProgression : 성장 상태
+        ServerTransmitterManager o-- ServerTransmitter : 개체별 조회
+        ServerTransmitter <|-- AliveServerTransmitter
+        ServerTransmitter <|-- ResourceServerTransmitter
+        AliveServerTransmitter *-- AlivePresentation : 동작 표현
+        AliveServerTransmitter <|-- PlayerServerTransmitter
+        AliveServerTransmitter <|-- MonsterServerTransmitter
+        AliveServerTransmitter <|-- OtherPlayerServerTransmitter
+        PlayerServerTransmitter --> PlayerActionController : 행동 제어
+        PlayerActionController --> MovementMotor : 예측 이동`, "TB"),
+    },
+    {
+      id: "server",
+      label: "SERVER",
+      title: "C++ IOCP 서버 시스템 아키텍처",
+      summary: "ServerApplication이 접속 처리와 월드 초기화를 맡습니다. PacketMethod가 패킷 형식을 확인한 뒤 게임 요청을 MapManager의 작업 큐에 넣습니다. GameplayProcessor는 게임 스레드에서 현재 맵 상태를 검사하고 결과를 확정합니다. Session은 각 플레이어에게 보낼 응답과 맵에 전파할 이벤트를 송신합니다.",
+      architectureTitle: "접속 관리와 게임 스레드의 책임 분리",
+      diagram: revisedUml("서버의 세션·월드·데이터 소유 관계 UML", `
+        ServerApplication *-- IOCPServer : 네트워크
+        ServerApplication *-- SessionManager : 접속 관리
+        SessionManager o-- Session : 세션 관리
+        Session --> IOCPServer : 수신 프레임 전달
+        IOCPServer ..> PacketMethod : 등록된 콜백
+        ServerApplication *-- PacketMethod : 패킷 분배
+        PacketMethod --> Queries : 계정 조회와 저장
+        Queries --> DBManager : DB 연결 사용
+        PacketMethod --> MapManager : 게임 요청 등록
+        ServerApplication *-- MapManager : 월드 관리
+        ServerApplication ..> GameDataFile : 서버 파일 로드
+        GameDataFile ..> GameDataHub : 공통 정의 생성
+        MapManager *-- GameDataHub : 게임 규칙
+        MapManager *-- GameplayProcessor : 요청과 갱신 처리
+        GameplayProcessor ..> Validation : 요청 검사
+        MapManager *-- Map : 맵 목록
+        Map o-- Actor : 맵 내 개체
+        Actor <|-- Player
+        Actor <|-- Monster
+        Actor <|-- Resource
+        Actor <|-- StaticLevel`, "TB"),
+    },
+    {
+      id: "database",
+      label: "DATABASE",
+      title: "MariaDB 계정과 캐릭터 진행 데이터",
+      summary: "UserAccount의 UserID를 기준으로 캐릭터 상태, 인벤토리, 스킬 랭크와 퀘스트 진행도를 불러옵니다. MapInfo에는 캐릭터 위치가 참조하는 맵 ID를 등록합니다. 아이템·스킬·퀘스트 정의는 GameData.ewdata에서, 지형과 스폰 배치는 MapData에서 읽습니다.",
+      architectureTitle: "계정별 저장 테이블과 참조 관계",
+      diagram: {
+        kind: "er",
+        title: "게임 서버가 사용하는 테이블 ERD · 실선은 외래 키, 점선은 코드에서 조회하는 관계",
+        routing: "elk",
+        edgeStyle: "linear",
+        zoomable: true,
+        source: `erDiagram
+          direction LR
+          UserAccount {
+            varchar UserID PK
+            varchar Password
+            datetime CreatedAt
+          }
+          UserInfo {
+            varchar UserID PK, FK
+            int MapId FK
+            float PosX
+            float PosY
+            float PosZ
+            float MaxHP
+            float HP
+            int DefencePower
+            int AttackPower
+            float Speed
+            int TutorialStep
+            int GrowthLevel
+            int GrowthExperience
+            int SkillPoints
+            int StatPoints
+            int AttackRank
+            int DefenceRank
+            int MoveSpeedRank
+            int CharacterClass
+          }
+          MapInfo {
+            int MapId PK
+          }
+          Inventory {
+            bigint InstanceID PK
+            varchar UserID FK
+            varchar ItemID
+            int Amount
+            int SlotIndex
+            tinyint IsEquipped
+          }
+          UserSkillRank {
+            varchar UserID PK
+            int SkillID PK
+            int SkillRank
+          }
+          UserQuest {
+            varchar UserID PK, FK
+            int QuestId PK
+            tinyint IsCompleted
+            tinyint RewardClaimed
+          }
+          UserQuestProgress {
+            varchar UserID PK, FK
+            int QuestId PK, FK
+            int ConditionIndex PK
+            int CurrentCount
+          }
+          UserAccount ||--o| UserInfo : "캐릭터 상태"
+          UserInfo }o--|| MapInfo : "현재 맵"
+          UserAccount ||--o{ Inventory : "보유 아이템"
+          UserAccount ||..o{ UserSkillRank : "UserID로 조회"
+          UserAccount ||--o{ UserQuest : "퀘스트 상태"
+          UserQuest ||--o{ UserQuestProgress : "조건별 진행도"`,
+      },
+    },
+  ],
+};
+
 const littleSurvivalProject = projects["project-2"];
 const littleSurvivalDesignDocument = {
   standalonePage: false,
@@ -4140,7 +4553,7 @@ const renderMermaidCanvas = async (canvas) => {
     const bounds = diagram.getBBox();
     // Mermaid can place edge markers and HTML labels just outside getBBox().
     // A generous viewBox gutter keeps those details visible at every scale.
-    const padding = 64;
+    const padding = canvas.closest(".lsp-visual-pair") ? 16 : 64;
     diagram.setAttribute("viewBox", `${bounds.x - padding} ${bounds.y - padding} ${bounds.width + padding * 2} ${bounds.height + padding * 2}`);
     diagram.setAttribute("width", bounds.width + padding * 2);
     diagram.setAttribute("height", bounds.height + padding * 2);
@@ -4707,7 +5120,20 @@ const makeInlineVisualExplanation = (feature, implementation, project) => {
   image.height = 1024;
   summary.append(image);
   if (imageSource) pair.append(summary);
-  content.append(brief, pair);
+  content.append(brief);
+  if (feature.aiStory) {
+    const story = document.createElement("section");
+    const heading = document.createElement("h5");
+    const narrative = document.createElement("p");
+    story.className = "topic-ai-story";
+    heading.textContent = "AI 활용 과정";
+    narrative.className = "lsp-feature-brief";
+    narrative.textContent = feature.aiStory;
+    story.append(heading, narrative);
+    content.append(story);
+  }
+  if (feature.previewDiagram) pair.append(makeUmlDiagram(feature.previewDiagram));
+  content.append(pair);
   const media = feature.media || feature.video || feature.resultMedia;
   if (media?.src) {
     const result = document.createElement("figure");
@@ -4746,7 +5172,7 @@ const makeInlineVisualExplanation = (feature, implementation, project) => {
     const id = `lsp-detail-${visual.key}`;
     details.className = "lsp-implementation-collapse";
     label.textContent = "상세 구현";
-    hint.textContent = "설계 의도 · 설계 방식 · UML";
+    hint.textContent = feature.previewDiagram ? "설계 의도 · 설계 방식" : "설계 의도 · 설계 방식 · UML";
     icon.className = "collapse-chevron";
     icon.setAttribute("aria-hidden", "true");
     toggle.append(label, hint, icon);
@@ -5113,7 +5539,7 @@ topicModal.addEventListener("close", () => {
   topicOpener = null;
 });
 
-const buildPopupProjectDetail = (project) => {
+const buildProjectDetail = (project) => {
   topicEntries.clear();
   modalFields.outline.classList.add("is-topic-outline");
   [modalFields.outline, modalFields.principles, modalFields.features, modalFields.others, modalFields.troubleshooting].forEach((list) => list.replaceChildren());
@@ -5175,6 +5601,14 @@ const buildPopupProjectDetail = (project) => {
     if (type === "otherFeatures") {
       title.type = "button";
       title.classList.add("outline-toggle");
+      if (project.otherFeaturesNote) {
+        const caption = document.createElement("span");
+        const note = document.createElement("small");
+        note.className = "outline-group-note";
+        note.textContent = project.otherFeaturesNote;
+        caption.append(label, note);
+        title.replaceChildren(caption);
+      }
       list.id = "modal-topic-other-list";
       list.hidden = true;
       title.dataset.outlineToggle = list.id;
@@ -5209,311 +5643,6 @@ const buildPopupProjectDetail = (project) => {
     });
     row.append(title, list);
     modalFields.outline.append(row);
-  });
-};
-
-const buildProjectDetail = (project) => {
-  if (project !== projects["project-everwind-ai"]) {
-    buildPopupProjectDetail(project);
-    return;
-  }
-  modalFields.outline.classList.remove("is-topic-outline");
-  const principles = project.principles || [];
-  const coreFeatures = project.coreFeatures || [];
-  const otherFeatures = project.otherFeatures || [];
-  const troubleshooting = project.troubleshooting || [];
-  const hasReflection = Boolean(project.reflectionTitle || project.reflection);
-  const hasDetail = Boolean(principles.length || coreFeatures.length || otherFeatures.length || troubleshooting.length || hasReflection);
-  modalFields.detail.hidden = !hasDetail;
-  overviewJumpButton.hidden = !hasDetail;
-  modalFields.outline.replaceChildren();
-  modalFields.principles.replaceChildren();
-  modalFields.features.replaceChildren();
-  modalFields.others.replaceChildren();
-  modalFields.troubleshooting.replaceChildren();
-  modalFields.troubleshooting.classList.remove("rpg-feature-strip");
-  modalFields.featuresSection.querySelector(".modal-section-title h3").textContent = "Core Features";
-  modalFields.troubleshootingSection.querySelector(".modal-section-title h3").textContent = "Troubleshooting";
-  modalFields.principlesSection.hidden = principles.length === 0;
-  modalFields.featuresSection.hidden = coreFeatures.length === 0;
-  modalFields.othersSection.hidden = otherFeatures.length === 0;
-  modalFields.othersToggle.setAttribute("aria-expanded", "false");
-  modalFields.others.hidden = true;
-  modalFields.troubleshootingSection.hidden = troubleshooting.length === 0;
-  modalFields.reflectionSection.hidden = !hasReflection;
-  modalFields.reflectionTitle.textContent = project.reflectionTitle || "";
-  modalFields.reflectionCopy.textContent = project.reflection || "";
-  if (!hasDetail) return;
-  if (project.graphicsShowcase) {
-    buildGraphicsShowcase(project);
-    return;
-  }
-
-  let sectionIndex = 3;
-  if (principles.length) {
-    const index = String(sectionIndex).padStart(2, "0");
-    const item = document.createElement("li");
-    const number = document.createElement("span");
-    number.textContent = index;
-    modalFields.principlesIndex.textContent = index;
-    item.append(number, makeOutlineButton("Design Principles", "modal-principles"));
-    modalFields.outline.append(item);
-    sectionIndex += 1;
-  }
-
-  if (coreFeatures.length) {
-    const index = String(sectionIndex).padStart(2, "0");
-    const featureOutline = document.createElement("li");
-    const featureNumber = document.createElement("span");
-    featureNumber.textContent = index;
-    modalFields.featuresIndex.textContent = index;
-    featureOutline.append(featureNumber, makeOutlineButton("Core Features", "modal-features"));
-    const nestedList = document.createElement("ol");
-    coreFeatures.forEach((feature, index) => {
-      const targetId = `modal-feature-${index + 1}`;
-      const nestedItem = document.createElement("li");
-      nestedItem.append(makeOutlineButton(`${String(index + 1).padStart(2, "0")}. ${feature.title}`, targetId, feature.summary, feature.keywords));
-      nestedList.append(nestedItem);
-    });
-    featureOutline.append(nestedList);
-    modalFields.outline.append(featureOutline);
-    sectionIndex += 1;
-  }
-
-  if (otherFeatures.length) {
-    const index = String(sectionIndex).padStart(2, "0");
-    const othersOutline = document.createElement("li");
-    const othersNumber = document.createElement("span");
-    const othersToggle = document.createElement("button");
-    const othersTitle = document.createElement("span");
-    const othersIcon = document.createElement("span");
-    const nestedList = document.createElement("ol");
-    const nestedId = "modal-others-outline-list";
-    othersOutline.className = "outline-collapsible";
-    othersNumber.textContent = index;
-    modalFields.othersIndex.textContent = index;
-    othersToggle.type = "button";
-    othersToggle.className = "outline-toggle";
-    othersToggle.dataset.outlineToggle = nestedId;
-    othersToggle.setAttribute("aria-expanded", "false");
-    othersToggle.setAttribute("aria-controls", nestedId);
-    othersTitle.className = "outline-title";
-    othersTitle.textContent = "Other Functions";
-    othersIcon.className = "outline-toggle-icon";
-    othersIcon.setAttribute("aria-hidden", "true");
-    othersToggle.append(othersTitle, othersIcon);
-    nestedList.id = nestedId;
-    nestedList.hidden = true;
-    otherFeatures.forEach((feature, featureIndex) => {
-      const targetId = `modal-other-feature-${featureIndex + 1}`;
-      const nestedItem = document.createElement("li");
-      nestedItem.append(makeOutlineButton(
-        `${String(featureIndex + 1).padStart(2, "0")}. ${feature.title}`,
-        targetId,
-        "",
-        feature.keywords,
-      ));
-      nestedList.append(nestedItem);
-    });
-    othersOutline.append(othersNumber, othersToggle, nestedList);
-    modalFields.outline.append(othersOutline);
-    sectionIndex += 1;
-  }
-
-  if (troubleshooting.length) {
-    const index = String(sectionIndex).padStart(2, "0");
-    const troubleshootingOutline = document.createElement("li");
-    const troubleshootingNumber = document.createElement("span");
-    troubleshootingNumber.textContent = index;
-    modalFields.troubleshootingIndex.textContent = index;
-    troubleshootingOutline.append(troubleshootingNumber, makeOutlineButton("Troubleshooting", "modal-troubleshooting"));
-    const nestedList = document.createElement("ol");
-    troubleshooting.forEach((item, index) => {
-      const targetId = `modal-troubleshooting-${index + 1}`;
-      const nestedItem = document.createElement("li");
-      nestedItem.append(makeOutlineButton(`${String(index + 1).padStart(2, "0")}. ${item.title}`, targetId, item.summary));
-      nestedList.append(nestedItem);
-    });
-    troubleshootingOutline.append(nestedList);
-    modalFields.outline.append(troubleshootingOutline);
-    sectionIndex += 1;
-  }
-
-  principles.forEach(([title, copy]) => {
-    const item = document.createElement("li");
-    const heading = document.createElement("strong");
-    const description = document.createElement("p");
-    heading.textContent = title;
-    description.textContent = copy;
-    item.append(heading, description);
-    modalFields.principles.append(item);
-  });
-
-  coreFeatures.forEach((feature, index) => {
-    const article = document.createElement("article");
-    article.className = "feature-detail";
-    article.id = `modal-feature-${index + 1}`;
-
-    const header = document.createElement("header");
-    const number = document.createElement("span");
-    const title = document.createElement("h4");
-    number.textContent = `${String(index + 1).padStart(2, "0")}.`;
-    title.textContent = feature.title;
-    header.append(number, title);
-
-    if (project.inlineVisuals && feature.visual) {
-      const implementation = project.designDocument.coreFeatures.find((item) => item.title === feature.title);
-      article.classList.add("lsp-visual-detail");
-      article.append(header, makeFeatureKeywords(feature.keywords), makeInlineVisualExplanation(feature, implementation, project));
-      modalFields.features.append(article);
-      return;
-    }
-
-    const explanation = document.createElement("div");
-    explanation.className = "feature-explanation";
-    if (feature.flow) explanation.classList.add("feature-flow");
-    const explanationRows = feature.flow
-      ? feature.flow.map(([label, copy]) => [label, copy, label === "결과" ? feature.media || feature.video : null])
-      : [["WHY", feature.why, null], ["HOW", feature.how, feature.media || feature.video]];
-    explanationRows.forEach(([label, copy, media]) => {
-      const block = document.createElement("section");
-      const eyebrow = document.createElement("p");
-      const text = document.createElement("p");
-      eyebrow.className = "eyebrow";
-      eyebrow.textContent = label;
-      const emphasis = label === "WHY" ? (feature.whyEmphasis || feature.emphasis) : feature.emphasis;
-      appendEmphasizedText(text, copy, emphasis);
-      const implementationIndex = project.designDocument?.coreFeatures.findIndex((item) => item.title === feature.title) ?? -1;
-      if (["HOW", "해결"].includes(label) && implementationIndex >= 0) {
-        const howHeader = document.createElement("div");
-        howHeader.className = "feature-how-header";
-        howHeader.append(eyebrow, makeImplementationButton(implementationIndex));
-        block.append(howHeader);
-      } else {
-        block.append(eyebrow);
-      }
-      if (media) block.append(makeResultMediaButton(media));
-      block.append(text);
-      explanation.append(block);
-    });
-
-    article.append(header);
-    if (feature.keywords?.length) article.append(makeFeatureKeywords(feature.keywords));
-    article.append(explanation);
-    modalFields.features.append(article);
-  });
-
-  otherFeatures.forEach((feature, index) => {
-    const article = document.createElement("article");
-    const header = document.createElement("header");
-    const number = document.createElement("span");
-    const headingGroup = document.createElement("div");
-    const domain = document.createElement("p");
-    const title = document.createElement("h4");
-    const summary = document.createElement("p");
-    const details = document.createElement("dl");
-    const umlId = `modal-other-feature-uml-${index + 1}`;
-    article.className = "other-feature-detail";
-    article.id = `modal-other-feature-${index + 1}`;
-    number.textContent = `${String(index + 1).padStart(2, "0")}.`;
-    domain.className = "eyebrow";
-    domain.textContent = feature.domain;
-    title.textContent = feature.title;
-    summary.className = "other-feature-summary";
-    appendEmphasizedText(summary, feature.summary, feature.keywords);
-    headingGroup.append(domain, title);
-    header.append(number, headingGroup);
-    if (project.inlineVisuals && feature.visual) {
-      article.classList.add("feature-detail", "lsp-visual-detail");
-      header.replaceChildren(number, title);
-      article.append(header, makeFeatureKeywords(feature.keywords), makeInlineVisualExplanation(feature, feature.inlineImplementation, project));
-      modalFields.others.append(article);
-      return;
-    }
-    details.className = "other-feature-details";
-    details.append(...(feature.details || []).flatMap(([label, copy]) => {
-      const term = document.createElement("dt");
-      const description = document.createElement("dd");
-      term.textContent = label;
-      appendEmphasizedText(description, copy, feature.keywords);
-      return [term, description];
-    }));
-    article.append(header, makeFeatureKeywords(feature.keywords), summary, details);
-    if (feature.implementationIndex !== undefined) article.append(makeImplementationButton(feature.implementationIndex));
-    if (feature.resultMedia) article.append(makeResultMediaButton(feature.resultMedia));
-    if (feature.tradeoff) article.append(makeLimitations(feature.tradeoff));
-    if (feature.diagram) {
-      const umlToggle = document.createElement("button");
-      const umlLabel = document.createElement("span");
-      const umlIcon = document.createElement("span");
-      const umlPanel = document.createElement("div");
-      umlToggle.type = "button";
-      umlToggle.className = "inline-collapse-toggle";
-      umlToggle.dataset.otherUmlToggle = umlId;
-      umlToggle.setAttribute("aria-expanded", "false");
-      umlToggle.setAttribute("aria-controls", umlId);
-      umlLabel.className = "inline-collapse-label";
-      umlLabel.textContent = "구조 UML 보기";
-      umlIcon.className = "collapse-chevron";
-      umlIcon.setAttribute("aria-hidden", "true");
-      umlToggle.append(umlLabel, umlIcon);
-      umlPanel.id = umlId;
-      umlPanel.className = "other-feature-uml";
-      umlPanel.hidden = true;
-      umlPanel.append(makeUmlDiagram(feature.diagram));
-      (feature.implementationSections || []).forEach((section, sectionIndex) => {
-        umlPanel.append(makeImplementationSection(section, `${index + 1}.${sectionIndex + 1}`, `${umlId}-detail-${sectionIndex + 1}`));
-      });
-      article.append(umlToggle, umlPanel);
-    }
-    modalFields.others.append(article);
-  });
-
-  troubleshooting.forEach((item, index) => {
-    const article = document.createElement("article");
-    article.className = "troubleshooting-detail";
-    article.id = `modal-troubleshooting-${index + 1}`;
-
-    const header = document.createElement("header");
-    const number = document.createElement("span");
-    const title = document.createElement("h4");
-    number.textContent = `${String(index + 1).padStart(2, "0")}.`;
-    title.textContent = item.title;
-    header.append(number, title);
-
-    if (project.inlineVisuals && item.visual) {
-      article.classList.add("lsp-visual-detail");
-      article.append(header, makeInlineVisualExplanation(item, project.designDocument.troubleshooting[index], project));
-      modalFields.troubleshooting.append(article);
-      return;
-    }
-
-    const explanation = document.createElement("div");
-    explanation.className = "feature-explanation troubleshooting-explanation";
-    [["문제 상황", item.problem], [item.solutionLabel || "해결 방안", item.solution]].forEach(([label, copy]) => {
-      const block = document.createElement("section");
-      const eyebrow = document.createElement("p");
-      const text = document.createElement("p");
-      eyebrow.className = "eyebrow";
-      eyebrow.textContent = label;
-      const emphasis = label === "문제 상황"
-        ? (item.problemEmphasis || item.emphasis)
-        : (item.solutionEmphasis || item.emphasis);
-      appendEmphasizedText(text, copy, emphasis);
-      if (label === "해결 방안" && project.designDocument?.troubleshooting?.[index]) {
-        const solutionHeader = document.createElement("div");
-        solutionHeader.className = "feature-how-header";
-        solutionHeader.append(eyebrow, makeImplementationButton(index, "troubleshooting"));
-        block.append(solutionHeader, text);
-      } else {
-        block.append(eyebrow, text);
-      }
-      if (label === "해결 방안" && item.media) block.append(makeResultMediaButton(item.media));
-      explanation.append(block);
-    });
-
-    article.append(header, explanation);
-    modalFields.troubleshooting.append(article);
   });
 };
 
