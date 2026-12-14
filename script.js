@@ -277,7 +277,7 @@ const projects = {
         ],
       },
       {
-        title: "AI가 생성한 서버·클라이언트 패킷 처리 코드 간소화",
+        title: "AI가 생성한 서버 클라이언트 코드 간소화",
         summary: "AI에 코드 생성을 위임하면서 제가 의도하지 않은 중간 클래스와 변환 로직이 늘어났습니다. 이동 요청 하나를 직접 따라가며, Unity가 만든 전용 패킷을 C++ 처리 함수에서 바로 사용할 수 있도록 구조를 정리했습니다.",
         keywords: ["리팩터링", "패킷 직렬화", "책임 분리"],
         aiStory: "기능은 동작했지만 이동 패킷의 필드 하나를 바꾸려 해도 어디까지 고쳐야 할지 바로 파악하기 어려웠습니다. 저는 AI에 기존 송수신 경로와 각 타입의 사용처를 대조하도록 맡겼습니다. 그 결과를 보며 같은 값을 다른 객체에 옮겨 담기만 하는 단계는 걷어내고, 요청을 보낸 곳부터 서버가 상태를 바꾸는 곳까지 제가 직접 추적할 수 있도록 정리했습니다.",
@@ -5706,9 +5706,7 @@ const openProject = (projectId) => {
   const isRevised = projectId === "project-everwind-ai";
   modalFields.galleryIndex.hidden = !isRevised;
   modalFields.overviewIndex.hidden = !isRevised;
-  architectureCollapse.open = isRevised;
-  architectureCollapse.classList.toggle("is-unfolded", isRevised);
-  architectureCollapse.querySelector("summary").hidden = isRevised;
+  architectureCollapse.open = false;
   if (architectureOverview) {
     modalFields.architectureTitle.textContent = architectureOverview.title || "전체 시스템 흐름";
     modalFields.architectureFlow.hidden = !architectureOverview.flow?.length;
