@@ -112,9 +112,9 @@ const projects = {
       ["활용 AI", "Codex & Unity MCP"],
     ],
     images: [
-      { src: "assets/everwind-revised-login.png", alt: "EverWind Revised Edition 로그인 화면 첫 번째 임시 이미지" },
-      { src: "assets/everwind-revised-login.png", alt: "EverWind Revised Edition 로그인 화면 두 번째 임시 이미지" },
-      { src: "assets/everwind-revised-login.png", alt: "EverWind Revised Edition 로그인 화면 세 번째 임시 이미지" },
+      { src: "assets/everwind-revised-login.png", alt: "EverWind Revised Edition 로그인 화면" },
+      { src: "assets/everwind-revised/co-op.webp", alt: "두 플레이어가 함께 거미를 공격하는 장면" },
+      { src: "assets/everwind-revised/stats.webp", alt: "공격력, 방어력, 이동 속도와 스킬 레벨을 조정하는 스탯 창" },
     ],
     architectureOverview: {
       title: "전체 시스템 흐름과 책임 경계",
@@ -189,10 +189,11 @@ const projects = {
     coreFeatures: [
       {
         title: "클라이언트가 제안하고 서버가 확정하는 게임플레이",
+        explainer: "assets/everwind-revised/explainers/authority.webp",
         summary: "기존 EverWind에서는 특정 플레이어의 클라이언트가 몬스터를 움직였고, 제작창이 직접 재료를 차감했습니다. 이제 서버가 요청을 검증하고 몬스터 행동과 보상을 확정한 뒤 같은 맵에 필요한 상태를 전파합니다.",
         keywords: ["서버 권위", "클라이언트 예측"],
         aiStory: "두 플레이어가 같은 몬스터를 보고 있을 때, 어느 쪽의 화면이 판정 기준이 되어야 할까? 이 질문에서 시작했습니다. Codex와 기존 이동·공격·제작 코드를 따라가며 실제로 위치, HP, 아이템 수량을 바꾸는 곳을 찾았습니다. 저는 입력에 바로 반응해야 하는 동작과 서버의 승인을 기다려야 하는 결과를 구분했고, AI는 그 기준에 맞춰 C# 요청부와 C++ 처리부를 함께 수정했습니다.",
-        previewDiagram: revisedUml("서버의 월드 소유 관계와 요청 처리 책임", `
+        diagram: revisedUml("서버의 월드 소유 관계와 요청 처리 책임", `
           MapManager *-- GameplayProcessor : 게임 처리기
           MapManager *-- Map : 맵 관리
           Map o-- Actor : 개체 공유
@@ -211,10 +212,11 @@ const projects = {
       },
       {
         title: "파일 기반 패치 구조",
+        explainer: "assets/everwind-revised/explainers/patch.webp",
         summary: "게임 규칙과 맵 배치를 서버 파일로 분리했습니다. 서버는 시작할 때 파일을 검증하고, 새 규칙으로 계산한 플레이 결과와 성장 화면에 필요한 설정을 클라이언트에 전달합니다.",
         keywords: ["데이터 기반 설계", "파일 유효성 검사", "영속성"],
         aiStory: "운영 중 스킬 랭크 상한을 낮추면 이미 상한을 넘긴 캐릭터는 어떻게 될까? 저는 기존 투자분을 보존하고 다음 투자부터 새 기준을 적용하기로 했습니다. Codex에 서버 코드의 상수와 DB 조회, Unity 성장창의 계산식을 함께 추적하도록 요청했습니다. 그 결과를 바탕으로 파일로 옮길 규칙과 DB에 남길 기록을 구분하고, 규칙을 바꿔도 기존 계정의 투자 기록이 유지되는지 확인했습니다.",
-        previewDiagram: revisedUml("서버의 공통 정의와 성장 규칙 참조 관계", `
+        diagram: revisedUml("서버의 공통 정의와 성장 규칙 참조 관계", `
           ServerApplication *-- MapManager : 월드 관리
           ServerApplication ..> GameDataFile : 정의 파일 로드
           GameDataFile ..> GameDataHub : 생성
@@ -232,10 +234,11 @@ const projects = {
       },
       {
         title: "Unity 커스텀 에디터를 활용한 콘텐츠 추가 및 자동 빌드",
+        explainer: "assets/everwind-revised/explainers/editor.webp",
         summary: "Unity에서 맵·엔티티·아이템·제작법·스킬을 편집하고 저장하면 같은 입력값으로 클라이언트 에셋과 서버 패치 파일을 갱신한 뒤 Addressables 빌드를 자동으로 실행합니다.",
         keywords: ["커스텀 에디터", "ScriptableObject", "Addressables"],
         aiStory: "스킬의 타격 시점을 바꿀 때 Unity 에셋과 서버 파일에 같은 값을 두 번 입력하면 판정과 연출이 어긋날 수 있었습니다. Codex와 함께 서버가 타격 시간을 읽는 곳과 Unity가 스킬을 재생하는 코드를 추적했습니다. 저는 편집기에서 한 번만 입력할 항목과 각 파일에 기록할 값을 정하고, AI와 함께 편집기별 저장 코드에 공통 빌드 함수를 연결했습니다.",
-        previewDiagram: revisedUml("Unity 편집기별 생성 코드와 공통 빌드 의존성", `
+        diagram: revisedUml("Unity 편집기별 생성 코드와 공통 빌드 의존성", `
           MapEditorExport <.. MapEditorWindow : 맵 내보내기
           SkillEditorGenerate <.. SkillEditorWindow : 스킬 생성
           ItemRecipeEditorGenerate <.. ItemRecipeEditorWindow : 아이템과 제작법 생성
@@ -254,10 +257,11 @@ const projects = {
       },
       {
         title: "책임 연쇄 패턴으로 구성한 요청별 검증 체인",
+        explainer: "assets/everwind-revised/explainers/chain.webp",
         summary: "기존 서버는 이동 패킷을 해석하면서 플레이어 위치까지 바꿨습니다. 이제 게임 스레드에서 요청마다 필요한 검사기를 연결하고, 모든 검사를 통과한 뒤에만 상태를 변경합니다.",
         keywords: ["책임 연쇄 패턴", "유효성 검사"],
         aiStory: "채집 버튼을 누른 순간에는 자원이 비어 있어도 서버가 요청을 처리하기 전에 다른 플레이어가 먼저 점유할 수 있습니다. 저는 이런 경우를 기준으로 AI와 검사 시점과 순서를 검토했습니다. 여러 요청에서 반복되는 조건은 검사기로 분리하고, 각 처리 함수에서 어떤 순서로 검사하는지 바로 읽을 수 있게 했습니다. AI에는 C#과 C++의 패킷 필드와 크기를 대조하고 잘못된 요청이 거절되는지 확인하는 작업도 맡겼습니다.",
-        previewDiagram: revisedUml("검증 체인의 소유 관계와 이동·채집 검사기의 상속 구조", `
+        diagram: revisedUml("검증 체인의 소유 관계와 이동·채집 검사기의 상속 구조", `
           GameplayProcessor ..> Validation : 요청별 체인 구성
           Validation *-- Validator : 첫 검사기
           Validator *-- Validator : 다음 검사기
@@ -278,10 +282,11 @@ const projects = {
       },
       {
         title: "AI가 생성한 서버 클라이언트 코드 간소화",
+        explainer: "assets/everwind-revised/explainers/packet.webp",
         summary: "AI에 코드 생성을 위임하면서 제가 의도하지 않은 중간 클래스와 변환 로직이 늘어났습니다. 이동 요청 하나를 직접 따라가며, Unity가 만든 전용 패킷을 C++ 처리 함수에서 바로 사용할 수 있도록 구조를 정리했습니다.",
         keywords: ["리팩터링", "패킷 직렬화", "책임 분리"],
         aiStory: "기능은 동작했지만 이동 패킷의 필드 하나를 바꾸려 해도 어디까지 고쳐야 할지 바로 파악하기 어려웠습니다. 저는 AI에 기존 송수신 경로와 각 타입의 사용처를 대조하도록 맡겼습니다. 그 결과를 보며 같은 값을 다른 객체에 옮겨 담기만 하는 단계는 걷어내고, 요청을 보낸 곳부터 서버가 상태를 바꾸는 곳까지 제가 직접 추적할 수 있도록 정리했습니다.",
-        previewDiagram: revisedUml("간소화 후 Unity와 C++이 공유하는 이동 패킷 형식", `
+        diagram: revisedUml("간소화 후 Unity와 C++이 공유하는 이동 패킷 형식", `
           PlayerServerTransmitter ..> PKT_C2S_MOVE_REQUEST : Unity에서 생성
           PacketMethod ..> PKT_C2S_MOVE_REQUEST : 서버에서 해석
           PacketMethod --> MapManager : 작업 등록
@@ -302,10 +307,11 @@ const projects = {
     otherFeatures: [
       {
         title: "입력은 즉시 반영하고 이동 경로는 매번 검증",
+        explainer: "assets/everwind-revised/explainers/movement.webp",
         summary: "기존 서버는 클라이언트가 보낸 좌표를 세션에 저장하고 같은 맵에 전달했습니다. 이제 서버가 이동 경로와 거리를 검사하고, 요청을 거절하면 클라이언트에 확정 위치를 돌려줍니다.",
         keywords: ["클라이언트 예측", "위치 보정"],
         aiStory: "서버가 이동을 검사한다는 설명만으로는 부족했습니다. 제가 확인하고 싶었던 건 클라이언트가 벽에 닿았다고 알려주지 않아도 서버가 막을 수 있느냐는 점이었습니다. AI와 로컬 예측과 서버 검사 경로를 나누고, 통과 가능한 채집물 뒤에 벽이 있는 상황도 검사했습니다.",
-        previewDiagram: revisedUml("Unity의 이동 예측과 C++ 서버의 이동 검사", `
+        diagram: revisedUml("Unity의 이동 예측과 C++ 서버의 이동 검사", `
           MovementMotor --> PlayerServerTransmitter : 이동 요청 생성
           PlayerServerTransmitter ..> MovementMotor : 위치 보정
           GameplayProcessor ..> MovementGeometryValidator : 경로 검사
@@ -322,10 +328,11 @@ const projects = {
       },
       {
         title: "몬스터 소유 플레이어를 없앤 서버 시뮬레이션",
+        explainer: "assets/everwind-revised/explainers/monster.webp",
         summary: "기존에는 소유 플레이어가 몬스터의 이동과 공격을 계산했습니다. 이제 서버가 배회부터 공격·사망·재생성까지 결정하고 Unity는 확정된 상태를 보간해 보여줍니다.",
         keywords: ["위치 보간", "몬스터 AI", "서버 권위"],
         aiStory: "기존 EnemyNetworkSync에는 내가 소유자인지에 따라 직접 움직이거나 남의 좌표를 따라가는 분기가 있었습니다. 저는 몬스터의 판단 주체를 서버 하나로 고정했습니다. AI와 기존 행동 조건을 Monster에 모으고, 클라이언트에는 다시 등장했을 때 이전 피격 동작이 남지 않도록 초기화 코드를 연결했습니다.",
-        previewDiagram: revisedUml("서버 몬스터의 상속 구조와 갱신 책임", `
+        diagram: revisedUml("서버 몬스터의 상속 구조와 갱신 책임", `
           Actor <|-- Monster
           IDamageable <|.. Monster
           Map o-- Actor : 개체 공유
@@ -340,10 +347,16 @@ const projects = {
       },
       {
         title: "범위 스킬의 후보 탐지와 실제 피해 판정 분리",
+        explainer: "assets/everwind-revised/explainers/area.webp",
+        media: {
+          src: "assets/everwind-revised/explosion.mp4",
+          poster: "assets/everwind-revised/explosion.webp",
+          title: "5번 스킬 Explosion으로 여러 몬스터를 동시에 공격하는 장면",
+        },
         summary: "기존에는 범위 스킬이 Unity에서 찾은 대상마다 피해를 계산했습니다. 이제 Unity는 타격별 후보를 보내고, 서버가 행동과 거리, 보고 시점을 확인해 피해를 확정합니다.",
         keywords: ["OverlapSphere"],
         aiStory: "제가 만들고 싶었던 건 시전자 주변에 터지는 기술과 선택한 몬스터 위치에 남는 기술이었습니다. AI와 생성 기준을 두 가지로 확장한 뒤, 판정용 구체와 파티클의 기준점을 따로 편집하도록 했습니다. 이펙트를 보기 좋게 옮겨도 판정 범위는 유지돼야 했습니다.",
-        previewDiagram: revisedUml("범위 탐지와 타격별 후보를 관리하는 클래스", `
+        diagram: revisedUml("범위 탐지와 타격별 후보를 관리하는 클래스", `
           SkillDefinition <|-- RangedSkill
           AttackAction --> SkillDefinition : 공유 스킬 참조
           AttackAction --> SkillRangeDetector : 이번 시전의 탐지 객체
@@ -359,10 +372,16 @@ const projects = {
       },
       {
         title: "채집 점유와 제작 보상을 완료 시점에 재검사",
+        explainer: "assets/everwind-revised/explainers/craft.webp",
+        media: {
+          src: "assets/everwind-revised/craft.mp4",
+          poster: "assets/everwind-revised/craft.webp",
+          title: "채집한 재료와 제작한 왕관을 인벤토리에서 확인하고 장착하는 과정",
+        },
         summary: "기존에는 제작창이 인벤토리의 재료와 결과물을 직접 바꿨습니다. 이제 서버가 채집 점유와 제작 재료를 완료 시점에 다시 검사하고 보상을 지급합니다.",
         keywords: ["자원 예약", "완료 시점 재검증"],
         aiStory: "기존 CraftUI에서 재료를 차감한 직후 결과물을 넣던 코드를 출발점으로 삼았습니다. AI와 함께 시작 직후 취소하거나, 채집 도중 대상에서 멀어지거나, 같은 요청이 반복되는 경우를 나눴습니다. 제가 정한 기준은 승인 응답을 받았다는 이유만으로 아이템을 지급하지 않는 것이었습니다.",
-        previewDiagram: revisedUml("채집물·제작법·인벤토리를 다루는 서버 클래스", `
+        diagram: revisedUml("채집물·제작법·인벤토리를 다루는 서버 클래스", `
           Actor <|-- Resource
           Actor <|-- Player
           GameplayProcessor ..> Resource : 점유와 잔량 검사
@@ -377,10 +396,11 @@ const projects = {
       },
       {
         title: "서버의 맵 정보 수신과 Unity의 플레이 준비 분리",
+        explainer: "assets/everwind-revised/explainers/map.webp",
         summary: "기존에는 DataCenter에 모은 정보를 SceneLoader가 월드에 전달했습니다. 이제 맵별로 서버 정보 수신과 Addressables 로딩 완료를 구분하고, 개체 생성까지 마친 뒤 플레이를 시작합니다.",
         keywords: ["스냅샷", "비동기 로딩", "Addressables"],
         aiStory: "접속 성공 로그만으로는 실제 캐릭터가 보이는지 알 수 없었습니다. AI와 확인 지점을 로그인, 맵 수신, 외형 로드, 스폰, 로그아웃으로 나눴습니다. 실제 로그인 후 개체가 생성되는지와 종료 후 남은 에셋 핸들까지 확인했습니다.",
-        previewDiagram: revisedUml("맵의 네트워크 상태와 에셋을 참조하는 클래스", `
+        diagram: revisedUml("맵의 네트워크 상태와 에셋을 참조하는 클래스", `
           ContainerInMap --> NetworkClient : 통신 참조
           ContainerInMap --> WorldLoader : 월드 생성 요청
           WorldLoader --> ContainerInMap : 맵 정보 참조
@@ -396,12 +416,13 @@ const projects = {
     troubleshooting: [
       {
         title: "저장한 검과 나무가 게임 화면에 반영되지 않는 문제",
+        explainer: "assets/everwind-revised/explainers/bundle.webp",
         problem: "프리팹에는 검이 연결돼 있었고 작업 씬에서 옮긴 나무도 저장돼 있었습니다. 게임을 실행하면 검이 보이지 않고 나무는 이전 위치에 남았습니다.",
         solutionLabel: "원인과 해결 방법",
         solution: "프리팹을 저장해도 게임은 이전에 빌드한 Addressables 번들을 읽고 있었습니다. 편집기에서 저장이나 생성을 마치면 번들을 자동으로 다시 빌드하도록 연결했습니다.",
         keywords: ["Addressables", "에셋 번들", "빌드 자동화"],
         aiStory: "검이 잘못된 위치에 붙은 걸까, 아예 생성되지 않은 걸까? AI와 실행 번들에서 생성한 캐릭터를 검사하니 원본 프리팹에 있던 검이 빠져 있었습니다. 나무에서도 같은 문제가 반복되자 편집 후 빌드를 빠뜨릴 수 없도록 저장 절차를 바꿨습니다.",
-        previewDiagram: revisedUml("저장한 콘텐츠와 실행 번들을 연결하는 빌드 코드", `
+        diagram: revisedUml("저장한 콘텐츠와 실행 번들을 연결하는 빌드 코드", `
           MapEditorWindow ..> MapEditorExport : 씬과 맵 데이터 저장
           MapEditorWindow ..> EntityEditorGenerate : 저장 후 빌드
           EntityEditorWindow ..> EntityEditorGenerate : 생성 후 빌드
@@ -415,12 +436,13 @@ const projects = {
       },
       {
         title: "첫 타격 전에 취소해도 쿨타임이 표시되는 문제",
+        explainer: "assets/everwind-revised/explainers/cooldown.webp",
         problem: "서버에서는 첫 적중 전에 공격을 취소하면 쿨타임이 시작되지 않았습니다. 그런데 실제 플레이에서는 스킬 버튼에 대기 시간이 남았습니다.",
         solutionLabel: "원인과 해결 방법",
         solution: "서버는 첫 적중부터 쿨타임을 계산했지만 클라이언트는 시전 직후부터 시간을 따로 기록했습니다. 이 로컬 캐시를 제거하고 버튼에 서버가 확정한 남은 시간만 표시했습니다.",
         keywords: ["서버 권위", "상태 동기화"],
         aiStory: "AI가 서버와 PlayerProgression을 수정한 뒤 제가 다시 플레이하니 같은 문제가 남았습니다. 이번에는 스킬 버튼에 표시되는 시간이 어디서 왔는지 거꾸로 따라갔습니다. 그 과정에서 GameplayIntegration이 시전 직후 별도 값을 넣고 있던 것을 발견했습니다.",
-        previewDiagram: revisedUml("서버에서 받은 쿨타임을 조회하는 Unity 클래스", `
+        diagram: revisedUml("서버에서 받은 쿨타임을 조회하는 Unity 클래스", `
           GameplayIntegration ..> PlayerProgression : 스킬 상태 조회
           PlayerProgression *-- SkillProgress : 스킬별 상태
           GameplayIntegration ..> SkillCooldownChanged : 표시 값 반환`),
@@ -433,12 +455,18 @@ const projects = {
       },
       {
         title: "다단 공격에서 두 번째 피해부터 숫자가 사라지는 문제",
+        explainer: "assets/everwind-revised/explainers/damage.webp",
+        media: {
+          src: "assets/everwind-revised/multi-hit.mp4",
+          poster: "assets/everwind-revised/multi-hit.webp",
+          title: "다단 공격 시 타격마다 피해 숫자가 연이어 표시되는 장면",
+        },
         problem: "한 번 시전한 스킬이 같은 몬스터를 여러 번 맞히면 첫 피해 숫자만 보였습니다. 실제 피해가 누락됐는지 표시가 누락됐는지 구분해야 했습니다.",
         solutionLabel: "원인과 해결 방법",
         solution: "같은 시전에서 같은 대상을 다시 맞히면 UI가 후속 타격을 중복으로 처리했습니다. 서버 시각과 적중 직후 HP도 비교해 같은 시각에 연달아 들어온 피해를 구분했습니다.",
         keywords: ["중복 제거"],
         aiStory: "AI와 서버에서 나온 피해 이벤트 수와 Unity가 내보낸 피해 숫자 수를 나눠 세었습니다. 서버가 보낸 횟수는 맞았습니다. 시전과 대상만으로 중복을 걸러내면 정상적인 후속 타격까지 사라진다는 점을 확인했습니다.",
-        previewDiagram: revisedUml("피해 이벤트의 중복 검사와 UI 구독 관계", `
+        diagram: revisedUml("피해 이벤트의 중복 검사와 UI 구독 관계", `
           WorldLoader ..> GameplayIntegration : 피해 표시 요청
           GameplayIntegration ..> ServerMessage : 중복 판별 값 참조
           GameplayIntegration ..> PlayEvents : 피해 이벤트 발행
@@ -451,12 +479,13 @@ const projects = {
       },
       {
         title: "자동 접근 후 스킬이 즉시 발동되지 않는 문제",
+        explainer: "assets/everwind-revised/explainers/range.webp",
         problem: "사거리 밖에서 범위 스킬을 사용하면 캐릭터가 몬스터 앞까지 자동으로 접근했지만, 접근이 끝나도 스킬이 즉시 발동되지 않았습니다.",
         solutionLabel: "원인과 해결 방법",
         solution: "Unity는 몬스터의 반경을 고려해 멈췄지만 서버는 대상 중심 스킬의 생성 위치를 검사할 때 이 반경을 누락해 시전을 거절했습니다. 서버의 허용 거리 계산에도 대상 반경을 포함했습니다.",
         keywords: ["거리 판정"],
         aiStory: "화면에서는 이미 사거리 안에 들어온 것처럼 보였습니다. AI와 접근이 끝난 좌표를 기준으로 클라이언트와 서버의 거리식을 비교했습니다. 두 판정이 몬스터의 몸집을 서로 다르게 반영하고 있었습니다.",
-        previewDiagram: revisedUml("자동 접근과 시전 사거리 검사를 담당하는 클래스", `
+        diagram: revisedUml("자동 접근과 시전 사거리 검사를 담당하는 클래스", `
           PlayerActionController ..> ApproachTargetAction : 접근 행동 생성
           PlayerActionController ..> AttackAction : 공격 행동 생성
           ApproachTargetAction --|> MoveAction
@@ -4553,7 +4582,7 @@ const renderMermaidCanvas = async (canvas) => {
     const bounds = diagram.getBBox();
     // Mermaid can place edge markers and HTML labels just outside getBBox().
     // A generous viewBox gutter keeps those details visible at every scale.
-    const padding = canvas.closest(".lsp-visual-pair") ? 16 : 64;
+    const padding = 64;
     diagram.setAttribute("viewBox", `${bounds.x - padding} ${bounds.y - padding} ${bounds.width + padding * 2} ${bounds.height + padding * 2}`);
     diagram.setAttribute("width", bounds.width + padding * 2);
     diagram.setAttribute("height", bounds.height + padding * 2);
@@ -5111,6 +5140,7 @@ const makeInlineVisualExplanation = (feature, implementation, project) => {
   }
   pair.className = "lsp-visual-pair";
   summary.className = "lsp-summary-figure";
+  if (feature.explainer) summary.classList.add("topic-explainer");
   const imageSource = visual.src || (visual.key ? `assets/gep/explainers/${visual.key}.png` : null);
   if (imageSource) image.src = imageSource;
   image.alt = visual.alt;
@@ -5132,7 +5162,6 @@ const makeInlineVisualExplanation = (feature, implementation, project) => {
     story.append(heading, narrative);
     content.append(story);
   }
-  if (feature.previewDiagram) pair.append(makeUmlDiagram(feature.previewDiagram));
   content.append(pair);
   const media = feature.media || feature.video || feature.resultMedia;
   if (media?.src) {
@@ -5152,7 +5181,7 @@ const makeInlineVisualExplanation = (feature, implementation, project) => {
       asset.loop = true;
       asset.playsInline = true;
       asset.preload = "none";
-      asset.poster = project.resultPoster || "assets/gep/gep-gameplay.png";
+      asset.poster = media.poster || project.resultPoster || "assets/gep/gep-gameplay.png";
       asset.setAttribute("aria-label", media.title || `${feature.title} 결과 영상`);
     }
     result.append(title, asset);
@@ -5172,7 +5201,7 @@ const makeInlineVisualExplanation = (feature, implementation, project) => {
     const id = `lsp-detail-${visual.key}`;
     details.className = "lsp-implementation-collapse";
     label.textContent = "상세 구현";
-    hint.textContent = feature.previewDiagram ? "설계 의도 · 설계 방식" : "설계 의도 · 설계 방식 · UML";
+    hint.textContent = implementation.diagram || implementation.flowDiagram ? "설계 의도 · 설계 방식 · UML" : "설계 의도 · 설계 방식";
     icon.className = "collapse-chevron";
     icon.setAttribute("aria-hidden", "true");
     toggle.append(label, hint, icon);
@@ -5497,6 +5526,8 @@ const openTopic = (entry, opener) => {
   topicTitle.textContent = feature.title;
   topicCategory.textContent = `${project.title.toUpperCase()} / ${label.toUpperCase()} / ${String(index + 1).padStart(2, "0")}`;
   const visual = feature.visual || {
+    src: feature.explainer,
+    alt: `${feature.title} 구현 흐름 개념도`,
     brief: feature.summary || feature.copy || feature.how || "",
     ...(type === "troubleshooting" ? { problem: feature.problem, solution: feature.solution, solutionLabel: feature.solutionLabel } : {}),
     keywords: feature.keywords || feature.emphasis || [],
