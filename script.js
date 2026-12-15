@@ -236,6 +236,7 @@ const projects = {
       },
       {
         title: "Unity 커스텀 에디터를 활용한 콘텐츠 추가 및 자동 빌드",
+        summaryTemplate: "editor-screens",
         explainer: "assets/everwind-revised/explainers/editor.webp",
         comparison: { before: "assets/everwind-revised/explainers/editor-before.webp", from: "저장 후 수동 빌드", to: "저장과 함께 자동 빌드" },
         summary: "초기에는 편집기에서 저장한 뒤 번들을 따로 빌드. 지금은 Unity에서 맵·엔티티·아이템·제작법·스킬을 저장하면 같은 입력값으로 클라이언트 에셋과 서버 패치 파일을 갱신한 뒤 Addressables 빌드를 자동으로 실행",
@@ -286,7 +287,8 @@ const projects = {
       },
       {
         title: "AI가 생성한 서버·클라이언트 코드 간소화",
-        explainer: "assets/everwind-revised/explainers/packet.webp",
+        summaryTemplate: "packet-refactor",
+        hideImplementation: true,
         summary: "AI에 코드 생성을 위임하면서 설계 의도와 다른 중간 클래스와 변환 로직이 늘어남. 이동 요청의 처리 경로를 추적해 Unity가 만든 전용 패킷을 C++ 처리 함수에서 바로 사용할 수 있도록 구조를 정리",
         keywords: ["리팩터링", "패킷 직렬화", "책임 분리"],
         aiStory: "기능은 동작했지만 이동 패킷의 필드 하나를 바꾸려 해도 수정 범위를 파악하기 어려웠음. AI에 기존 송수신 경로와 각 타입의 사용처를 대조하는 작업을 맡김. 같은 값을 다른 객체에 옮겨 담기만 하는 단계를 제거하고, 요청 전송부터 서버의 상태 변경까지 처리 경로를 추적할 수 있도록 정리",
@@ -5171,6 +5173,9 @@ const makeInlineVisualExplanation = (feature, implementation, project) => {
     content.append(story);
   }
   content.append(pair);
+  if (feature.summaryTemplate) {
+    content.append(document.getElementById(feature.summaryTemplate).content.cloneNode(true));
+  }
   const media = feature.media || feature.video || feature.resultMedia;
   if (media?.src) {
     const result = document.createElement("figure");
@@ -5540,7 +5545,7 @@ const openTopic = (entry, opener) => {
     ...(type === "troubleshooting" ? { problem: feature.problem, solution: feature.solution, solutionLabel: feature.solutionLabel } : {}),
     keywords: feature.keywords || feature.emphasis || [],
   };
-  const implementation = project.graphicsShowcase ? null : getTopicImplementation(project, feature, type, index);
+  const implementation = project.graphicsShowcase || feature.hideImplementation ? null : getTopicImplementation(project, feature, type, index);
   const article = document.createElement("article");
   article.className = "topic-detail";
   if (feature.unresolved) {

@@ -10,7 +10,7 @@
       type="image/svg+xml"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2313192b'/%3E%3Cpath fill='%23ff9635' d='M8 8h16v4H8zM8 12h4v12H8zM20 12h4v12h-4zM12 20h8v4h-8z'/%3E%3Cpath fill='%23ffe18c' d='M12 12h8v4h-8z'/%3E%3C/svg%3E"
     />
-    <link rel="stylesheet" href="styles.css?v=20261215-revised-comparison" />
+    <link rel="stylesheet" href="styles.css?v=20261215-packet-metrics" />
   </head>
   <body>
     <div class="scanline" aria-hidden="true"></div>
@@ -562,6 +562,46 @@
     <template id="certificates-mentoring">
                       <div class="resume-certificate"><img src="assets/resume/certificates/2025-2-mentor.png" alt="" loading="lazy" width="990" height="1400" /><span><strong>2025.2</strong><small>멘토링 수료증</small></span></div>
                     </template>
-    <script src="script.js?v=20261215-project-copy"></script>
+    <template id="editor-screens">
+      <div class="editor-screens" role="group" aria-label="Unity 커스텀 에디터 화면">
+        <a href="assets/everwind-revised/editor-entity.png" target="_blank" rel="noopener">
+          <img src="assets/everwind-revised/editor-entity.png" width="888" height="802" alt="엔티티 편집기의 애니메이션과 파티클 설정">
+        </a>
+        <a href="assets/everwind-revised/editor-skill.png" target="_blank" rel="noopener">
+          <img src="assets/everwind-revised/editor-skill.png" width="1482" height="738" alt="스킬 편집기의 타격 시점 설정과 파이어볼 미리보기">
+        </a>
+        <a href="assets/everwind-revised/editor-map.png" target="_blank" rel="noopener">
+          <img src="assets/everwind-revised/editor-map.png" width="1528" height="472" alt="맵 편집기의 지형과 플레이어 시작 위치 설정">
+        </a>
+      </div>
+    </template>
+    <template id="packet-refactor">
+      <div class="packet-refactor">
+        <section>
+          <h5>네트워크 코드 변경 전후</h5>
+          <table aria-label="Unity와 C++ 서버의 Network 폴더 비교">
+            <thead>
+              <tr><th scope="col">항목</th><th scope="col">변경 전</th><th scope="col">변경 후</th><th scope="col">감소량</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">클래스</th><td>17개</td><td>16개</td><td>1개</td></tr>
+              <tr><th scope="row">전체 줄 수</th><td>6,863</td><td>6,103</td><td>760줄</td></tr>
+              <tr><th scope="row">Unity</th><td>2,663</td><td>2,434</td><td>229줄</td></tr>
+              <tr><th scope="row">C++ 서버</th><td>4,200</td><td>3,669</td><td>531줄</td></tr>
+            </tbody>
+          </table>
+          <small>양쪽 Network 폴더의 .cs, .cpp, .h 파일 기준<br>클래스는 구조체 제외 · 줄 수는 주석과 빈 줄 포함</small>
+        </section>
+        <section>
+          <h5>영역별 정리 내용</h5>
+          <dl>
+            <dt>Unity 송신</dt><dd>공통 Request 클래스 제거. 이동 위치와 순번을 전용 패킷에 직접 기록</dd>
+            <dt>서버 수신</dt><dd>패킷 ID와 크기를 확인한 뒤 공통 요청 객체로 변환하는 과정 없이 처리 함수에 전달</dd>
+            <dt>서버 응답</dt><dd>공통 Event에 결과를 담았다가 다시 복사하던 단계를 없애고 응답 패킷에 직접 기록</dd>
+          </dl>
+        </section>
+      </div>
+    </template>
+    <script src="script.js?v=20261215-packet-metrics"></script>
   </body>
 </html>
